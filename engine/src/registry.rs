@@ -9,7 +9,7 @@ use windows_sys::{
     core::{PCWSTR, w},
 };
 
-const PLACE: PCWSTR = w!("SOFTWARE\\T1Login");
+const PLACE: PCWSTR = w!("SOFTWARE\\T1WinBridge");
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Name {
     /// See `recovery::Pending`.
@@ -27,7 +27,7 @@ impl Name {
 }
 /// The T1 is in use, or its last use did not end well. For all programs, also after this one
 /// was killed. Windows forgets it at its next start, as the T1 forgets such a use.
-const IN_DOUBT: PCWSTR = w!("SOFTWARE\\T1Login\\InDoubt");
+const IN_DOUBT: PCWSTR = w!("SOFTWARE\\T1WinBridge\\InDoubt");
 pub(crate) fn in_doubt() -> bool {
     let mut key = null_mut();
     // SAFETY: a fixed key, opened only to see whether it is there, and closed at once.

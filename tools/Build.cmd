@@ -8,8 +8,8 @@ rem   Build.cmd test     compile, then run the simulated tests
 rem
 rem No mode installs anything, asks for administrator rights, or opens the T1.
 pushd "%~dp0.." || exit /b 1
-if not defined T1LOGIN_TOOLS set "T1LOGIN_TOOLS=%LOCALAPPDATA%\T1LoginBuild"
-set "TC=%T1LOGIN_TOOLS%"
+if not defined T1WINBRIDGE_TOOLS set "T1WINBRIDGE_TOOLS=%LOCALAPPDATA%\T1WinBridgeBuild"
+set "TC=%T1WINBRIDGE_TOOLS%"
 set "LLVM=%TC%\llvm-mingw-20261215-ucrt-x86_64\bin"
 set "RUST=%TC%\rust"
 set "RUST_BIN=%RUST%\lib\rustlib\x86_64-pc-windows-gnu\bin"
@@ -30,7 +30,7 @@ set "T1_NATIVE_TESTS="
 rem Cargo splits RUSTFLAGS on spaces, so remap paths only if there are none.
 if not "%TC: =%"=="%TC%" goto localpaths
 if not "%CD: =%"=="%CD%" goto localpaths
-set "RUSTFLAGS=-C dlltool=%LLVM%\llvm-dlltool.exe -C link-self-contained=yes --remap-path-prefix=%TC%=toolchain --remap-path-prefix=%CD%=T1Login"
+set "RUSTFLAGS=-C dlltool=%LLVM%\llvm-dlltool.exe -C link-self-contained=yes --remap-path-prefix=%TC%=toolchain --remap-path-prefix=%CD%=T1WinBridge"
 goto configured
 :localpaths
 echo Local build only. Compiler file paths may contain the Windows account name.
@@ -58,9 +58,9 @@ if errorlevel 1 goto failed_inner
 cargo.exe build --release --bins --examples --locked --offline
 if errorlevel 1 goto failed_inner
 popd
-if not exist "%CARGO_TARGET_DIR%\release\T1LoginService.exe" goto failed
-if not exist "%CARGO_TARGET_DIR%\release\t1login.exe" goto failed
-if not exist "%CARGO_TARGET_DIR%\release\FingerprintSignIn.exe" goto failed
+if not exist "%CARGO_TARGET_DIR%\release\T1WinBridgeService.exe" goto failed
+if not exist "%CARGO_TARGET_DIR%\release\t1winbridge.exe" goto failed
+if not exist "%CARGO_TARGET_DIR%\release\T1WinBridgeApp.exe" goto failed
 
 rem The sign-in tile: the DLL itself, a test build of it, and the test program.
 set "OUT=%CD%\build\tile"
@@ -72,14 +72,14 @@ set "TILE=native\provider.cpp native\attempt.cpp native\logon.cpp"
 pushd tile
 "%WINDRES%" -i native\tile.rc -O coff -o "%OUT%\tile.res.o"
 if errorlevel 1 goto failed_inner
-"%LLVM%\clang++.exe" %CPP% -s -shared %TILE% native\system.cpp "%OUT%\tile.res.o" native\tile.def %LIBS% -o "%OUT%\T1LoginTile.dll"
+"%LLVM%\clang++.exe" %CPP% -s -shared %TILE% native\system.cpp "%OUT%\tile.res.o" native\tile.def %LIBS% -o "%OUT%\T1WinBridgeTile.dll"
 if errorlevel 1 goto failed_inner
-"%LLVM%\clang++.exe" %CPP% -shared %TILE% tests\simulated.cpp "%OUT%\tile.res.o" native\tile.def %LIBS% -o "%OUT%\T1LoginTileTest.dll"
+"%LLVM%\clang++.exe" %CPP% -shared %TILE% tests\simulated.cpp "%OUT%\tile.res.o" native\tile.def %LIBS% -o "%OUT%\T1WinBridgeTileTest.dll"
 if errorlevel 1 goto failed_inner
 "%LLVM%\clang++.exe" %CPP% -municode tests\contract.cpp tests\simulated.cpp native\attempt.cpp %LIBS% -o "%OUT%\T1TileContract.exe"
 if errorlevel 1 goto failed_inner
 popd
-copy /y "%OUT%\T1LoginTile.dll" "%CARGO_TARGET_DIR%\release\T1LoginTile.dll" >nul
+copy /y "%OUT%\T1WinBridgeTile.dll" "%CARGO_TARGET_DIR%\release\T1WinBridgeTile.dll" >nul
 if errorlevel 1 goto failed
 echo Programs are in "%CARGO_TARGET_DIR%\release". Nothing was run or installed.
 if /I not "%~1"=="test" goto success

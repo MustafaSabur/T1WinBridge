@@ -1,6 +1,6 @@
 //! What Setup and Uninstall do besides copying files: check the Mac, copy Apple's T1
 //! files, add or remove the service, and clean up. The installer runs these steps
-//! through `t1login setup`.
+//! through `t1winbridge setup`.
 use crate::{
     copies,
     manage::Service,
@@ -44,7 +44,7 @@ pub fn check(warn: Say) -> Done {
     check_recovery_menu()?;
     if let pnp::T1Model::Experimental(id) = model {
         warn(&format!(
-            "Fingerprint Sign-in has not been tested on this Mac ({id}). Only the 15-inch \
+            "T1WinBridge has not been tested on this Mac ({id}). Only the 15-inch \
              MacBook Pro from 2016 (MacBookPro13,3) has been tested.\n\n\
              Touch ID or the Touch Bar may stop working, and you may need Safe Mode to \
              remove the program. Before continuing, make sure you know your Windows \
@@ -83,7 +83,7 @@ pub fn check_recovery_menu() -> Done {
             .into(),
     )
 }
-const COPY: &str = "T1Login.Backup";
+const COPY: &str = "T1WinBridge.Backup";
 /// Keep a checked copy of Apple's T1 files on this PC, as long as this program is here.
 fn keep_copy() -> Done {
     let base = data(COPY)?;
@@ -126,13 +126,13 @@ pub fn prepare(confirmed: bool) -> Done {
 }
 /// Everything after the files were copied.
 pub fn install() -> Done {
-    let program = folder()?.join("T1LoginService.exe");
+    let program = folder()?.join("T1WinBridgeService.exe");
     if !program.is_file() {
         return Err(format!("Missing: {}", program.display()));
     }
     let new = Service::open()?.is_none();
     let service = Service::install(&program)?;
-    // Before the service uses the T1. Nothing depends on it, and `t1login status` tells.
+    // Before the service uses the T1. Nothing depends on it, and `t1winbridge status` tells.
     let _ = owner::settle(&mut |_| ());
     service.start().inspect_err(|_| {
         // Leave nothing half done. An older service stays for the next try.
@@ -309,7 +309,7 @@ impl Machine for Real<'_> {
     }
     fn forget(&mut self) {
         // SAFETY: one fixed key that belongs to this program only.
-        let rc = unsafe { RegDeleteTreeW(HKEY_LOCAL_MACHINE, w!("SOFTWARE\\T1Login")) };
+        let rc = unsafe { RegDeleteTreeW(HKEY_LOCAL_MACHINE, w!("SOFTWARE\\T1WinBridge")) };
         if rc != ERROR_SUCCESS && rc != ERROR_FILE_NOT_FOUND {
             self.warn("The settings in the registry could not be deleted.");
         }

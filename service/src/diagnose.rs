@@ -36,7 +36,7 @@ fn last_result(log: &str) -> Option<u32> {
 pub fn report() -> String {
     let mut lines = vec![
         format!(
-            "T1Login {} diagnostics (read-only)",
+            "T1WinBridge {} diagnostics (read-only)",
             env!("CARGO_PKG_VERSION")
         ),
         format!(

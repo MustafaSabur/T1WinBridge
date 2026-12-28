@@ -1,8 +1,8 @@
 #include <winver.h>
 1 BITMAP "../assets/tile.bmp"
 1 VERSIONINFO
-FILEVERSION 0,3,2,0
-PRODUCTVERSION 0,3,2,0
+FILEVERSION 0,4,0,0
+PRODUCTVERSION 0,4,0,0
 FILEOS VOS_NT_WINDOWS32
 FILETYPE VFT_DLL
 BEGIN
@@ -10,12 +10,12 @@ BEGIN
   BEGIN
     BLOCK "040904b0"
     BEGIN
-      VALUE "FileDescription", "Fingerprint Sign-in for Boot Camp, sign-in screen"
-      VALUE "FileVersion", "0.3.2"
-      VALUE "InternalName", "T1LoginTile"
-      VALUE "OriginalFilename", "T1LoginTile.dll"
-      VALUE "ProductName", "Fingerprint Sign-in for Boot Camp"
-      VALUE "ProductVersion", "0.3.2"
+      VALUE "FileDescription", "T1WinBridge, sign-in screen"
+      VALUE "FileVersion", "0.4.0"
+      VALUE "InternalName", "T1WinBridgeTile"
+      VALUE "OriginalFilename", "T1WinBridgeTile.dll"
+      VALUE "ProductName", "T1WinBridge"
+      VALUE "ProductVersion", "0.4.0"
     END
   END
   BLOCK "VarFileInfo"

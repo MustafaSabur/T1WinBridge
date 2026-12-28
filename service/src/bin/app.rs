@@ -1,5 +1,4 @@
-//! The app that people see: "Fingerprint Sign-in for Boot Camp". Windows asks for
-//! administrator rights before it starts.
+//! Windows asks for administrator rights before starting T1WinBridge.
 #![windows_subsystem = "windows"]
 use std::{
     path::Path,
@@ -9,7 +8,7 @@ use std::{
     time::Duration,
 };
 use t1_windows::vault::require_console_owner;
-use t1login::{
+use t1winbridge::{
     account::{self, Wide},
     app::{Desk, Warning},
     enroll::Stage,

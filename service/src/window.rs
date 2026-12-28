@@ -46,11 +46,11 @@ use windows_sys::{
     core::{PCWSTR, w},
 };
 
-pub const NAME: PCWSTR = w!("Fingerprint Sign-in for Boot Camp");
+pub const NAME: PCWSTR = w!("T1WinBridge");
 /// Setup and Uninstall look for this name, and ask to close the app first. It counts for
 /// everyone who is signed in.
-pub const MUTEX: PCWSTR = w!("Global\\T1Login.App");
-pub const CLASS: PCWSTR = w!("T1LoginApp");
+pub const MUTEX: PCWSTR = w!("Global\\T1WinBridge.App");
+pub const CLASS: PCWSTR = w!("T1WinBridgeApp");
 const NEWS: u32 = WM_APP + 1;
 const TIMER: usize = 1;
 

@@ -1,7 +1,9 @@
-# Fingerprint Sign-in for Boot Camp in detail
+# T1WinBridge in detail
 
-Inside, everything is called `T1Login`: the service, the folders and the `t1login`
-command. The name you see is longer, so you recognize it among your apps.
+This guide covers builds from the current source. For v0.3.2, see the
+[release documentation](https://github.com/MustafaSabur/T1WinBridge/blob/v0.3.2/docs/Details.md).
+Uninstall the old version and shut down fully before installing T1WinBridge.
+You will need to enroll again.
 
 - [What works](#what-works)
 - [What it changes on your PC](#what-it-changes-on-your-pc)
@@ -48,7 +50,7 @@ Windows 11. See [measurements](#measured) for the test conditions and
 
 ### Fingerprint enrollment and macOS
 
-T1Login checks the fingerprints currently visible to the T1 during first
+T1WinBridge checks the fingerprints currently visible to the T1 during first
 enrollment. It does not read the list of fingerprints saved in macOS.
 If the T1 reports an existing fingerprint, enrollment stops without saving
 a new one. The message alone cannot identify where the fingerprint came from.
@@ -60,7 +62,7 @@ active Touch ID enrollments in both operating systems remains unverified.
 
 ## What it changes on your PC
 
-- Adds one Windows service, `T1Login`, the folder `C:\Program Files\T1Login`, an entry
+- Adds one Windows service, `T1WinBridge`, the folder `C:\Program Files\T1WinBridge`, an entry
   in Windows Settings > Apps, and one in the Start menu.
 - Adds a Touch ID option to the sign-in and lock screen, for each person who has a saved
   finger. Password and PIN stay.
@@ -69,11 +71,11 @@ active Touch ID enrollments in both operating systems remains unverified.
 - Keeps the T1 in its full USB mode, which the sensor needs, and draws the
   [Touch Bar](#touch-bar) itself. Uninstall ends both.
 - Stores the fingerprint data and the Windows password of each of these people in
-  `C:\ProgramData\T1Login.Private`, encrypted, and readable only by administrators and
+  `C:\ProgramData\T1WinBridge.Private`, encrypted, and readable only by administrators and
   SYSTEM.
-- Keeps its settings in the registry under `HKEY_LOCAL_MACHINE\SOFTWARE\T1Login`, with the
+- Keeps its settings in the registry under `HKEY_LOCAL_MACHINE\SOFTWARE\T1WinBridge`, with the
   Windows IDs (SIDs) of their accounts. Uninstall deletes them.
-- Copies Apple's T1 files to `C:\ProgramData\T1Login.Backup`, just in case. Uninstall
+- Copies Apple's T1 files to `C:\ProgramData\T1WinBridge.Backup`, just in case. Uninstall
   deletes this copy after it saw that the originals are still in their place.
 - Sets the light under the keyboard if Boot Camp's program does not, see
   [Touch Bar](#touch-bar).
@@ -95,8 +97,8 @@ Windows checks the password with Microsoft.
 ## Parts
 
 ```
-sign-in tile          ──► T1Login service (SYSTEM) ──► engine ──► T1 over USB
-app, t1login (admin)  ──►          │
+sign-in tile              ──► T1WinBridge service (SYSTEM) ──► engine ──► T1 over USB
+app, t1winbridge (admin)  ──►          │
                                    ├─► helper that draws the Touch Bar ──► T1 over USB
                                    └─► protected folder: fingerprints, passwords, log
 ```
@@ -110,7 +112,7 @@ app, t1login (admin)  ──►          │
   still say so.
 - `service` decides when the sensor may be used. Its rules do not depend on
   Windows or the T1, so they are tested with a simulated T1. The app you open from the
-  Start menu and the `t1login` command are in the same folder. Both ask the service, but
+  Start menu and the `t1winbridge` command are in the same folder. Both ask the service, but
   two things happen in the app or the command itself: making or removing the driver links,
   and turning the sign-in option on or off. Fingers and passwords are the service's work
   alone.
@@ -206,7 +208,7 @@ Limits that hold until someone signs in with password or PIN:
   confirmed the first with a real sign-in of that person. The others can go on.
 - **A password Windows refused** is not sent again, so a changed password cannot
   lock the account. Only storing the new one ends this, in the app or with
-  `t1login password`. This too stops only that one person.
+  `t1winbridge password`. This too stops only that one person.
 
 **The stored passwords.** They are in the service's folder, encrypted for SYSTEM,
 each next to the account's Windows ID (SID) and no name. Windows checks a password before
@@ -225,13 +227,13 @@ hanging service cannot freeze the screen. The other ways back are in
 ## People
 
 The installing administrator enrolls first. To enroll another Windows account,
-open **Fingerprint Sign-in > People > Add a person**. Each user touches the
+open **T1WinBridge > People > Add a person**. Each user touches the
 sensor and enters their own Windows password.
 
 To enroll a second fingerprint, choose **Add a finger** on the home screen
 or select an account under **People**. The existing password stays in use.
 
-**Enrollment limits.** T1Login tracks up to five fingerprints across three
+**Enrollment limits.** T1WinBridge tracks up to five fingerprints across three
 Windows accounts, with a maximum of two per account. The T1 reports a larger
 capacity, but the fingerprint list available through T1Bridge has five entries.
 Hardware testing covers three fingerprints. Enroll each user before adding
@@ -259,7 +261,7 @@ credential provider during setup.
 
 **Removing an account** deletes its stored password and revokes access for
 all its fingerprints. If the sensor is busy, the next enrollment completes
-fingerprint cleanup. To remove the last account, uninstall T1Login.
+fingerprint cleanup. To remove the last account, uninstall T1WinBridge.
 **Turn off** or **Turn off for all** disables fingerprint sign-in for every
 account while preserving enrollment data.
 
@@ -278,7 +280,7 @@ unverified. In testing, Windows rejected the password with error 1326. The
 account had no prior password sign-in on the device, and Windows Hello-only
 sign-in was enabled. The cause remains undetermined.
 
-T1Login stores an encrypted copy of the account password. A Microsoft account
+T1WinBridge stores an encrypted copy of the account password. A Microsoft account
 password may also grant access to email and files online.
 
 - **The name.** On this PC a Microsoft account also has a short name, but Windows knows the
@@ -289,7 +291,7 @@ password may also grant access to email and files online.
 - **The first check needs the internet.** After that Windows can compare the password with its
   own copy.
 - **A new password.** Windows may go on accepting the old one on this PC for a while. Save the
-  new one in **Fingerprint Sign-in** anyway.
+  new one in **T1WinBridge** anyway.
 - **An account without a password** cannot be used, because there is nothing to sign in with.
   You can add one on account.microsoft.com under **Security**.
 - **"Only allow Windows Hello sign-in for Microsoft accounts"** in **Windows Settings >
@@ -297,7 +299,7 @@ password may also grant access to email and files online.
   stops this program is not known yet.
 
 If Windows refuses the right password, turn that setting off, and sign in to Windows once with
-the password, not with the PIN. Then try again. The error number is in `t1login results`.
+the password, not with the PIN. Then try again. The error number is in `t1winbridge results`.
 
 ## Who can do what
 
@@ -315,12 +317,12 @@ you add.
 ## Touch Bar
 
 In Boot Camp mode the T1 manages the Touch Bar, but the fingerprint sensor
-is unavailable. T1Login keeps the T1 in full USB mode so Windows can access
+is unavailable. T1WinBridge keeps the T1 in full USB mode so Windows can access
 Touch ID, and renders the Touch Bar controls itself. This avoids switching
 modes on every scan. After a mode switch, the original Touch Bar controls
 require a full shutdown to resume.
 
-- The service starts itself a second time, as `T1LoginService.exe bar`, for the Mac's own
+- The service starts itself a second time, as `T1WinBridgeService.exe bar`, for the Mac's own
   screen. If that helper stops, the service starts it again. If you change to another user, a
   new one starts there, and the bar can be dark for a moment.
 - The bar gets dim after 60 seconds in which nobody used the Mac, and dark after 75, as
@@ -357,11 +359,11 @@ installed, such as Apple's for an iPhone.
 
 - `status` shows whether the links are present, and tests refuse to start
   without them.
-- `t1login repair` restores them. It proves they work without opening the T1's
+- `t1winbridge repair` restores them. It proves they work without opening the T1's
   security chip.
-- `t1login status` also shows how the last change of the links went, with what Windows said
+- `t1winbridge status` also shows how the last change of the links went, with what Windows said
   about each function. That line is in the registry, in
-  `HKEY_LOCAL_MACHINE\SOFTWARE\T1Login`, and holds nothing about you.
+  `HKEY_LOCAL_MACHINE\SOFTWARE\T1WinBridge`, and holds nothing about you.
 - After the links are removed, Windows shows two of the functions without a driver and
   without a problem code. Its documentation says code 28. Both are accepted. A function that
   runs, or that has another driver, is never touched.
@@ -471,7 +473,7 @@ The following scenarios need further hardware testing.
 - The current uninstaller in normal and Safe Mode, including shutdown with
   multiple active sessions.
 - Sign-in screen crash recovery, currently covered by simulation.
-- Initial driver setup on a Mac with no prior T1Login installation, Touch Bar
+- Initial driver setup on a Mac with no prior installation, Touch Bar
   controls on additional models and interaction with other Touch Bar software.
 - Long-term use, repeated lock cycles, extended sleep and hibernation.
 - The observed limit of approximately 64 key loads per boot. Each `keys`
@@ -481,13 +483,14 @@ The following scenarios need further hardware testing.
 
 They are ordinary wizards made with [Inno Setup](https://jrsoftware.org/isinfo.php), which
 copies the files, makes the entry in Windows Settings > Apps, and removes both again. For
-everything else they run `t1login setup`, so that part is tested like the rest.
+everything else they run `t1winbridge setup`, so that part is tested like the rest.
 
-1. **Before the first page**, Setup checks for a known T1 Mac and an enabled Windows
+1. **Before the first page**, Setup stops if it finds the old Boot Camp fingerprint
+   app or its service. It then checks for a known T1 Mac and an enabled Windows
    recovery menu, the way into Safe Mode. On an untested T1 Mac it shows the model
    identifier and asks whether to continue. The default is **No**. Silent installation
    stops on these Macs. The same checks apply to updates.
-2. **Before copying**: Apple's T1 files are copied to `C:\ProgramData\T1Login.Backup` and
+2. **Before copying**: Apple's T1 files are copied to `C:\ProgramData\T1WinBridge.Backup` and
    compared with the originals. No command changes these files, but one of them, `FDRData`,
    is made for this one Mac and cannot be downloaded. An older version of the service stops.
 3. **After copying**: the service is added and started. The sign-in screen is not
@@ -499,7 +502,7 @@ everything else they run `t1login setup`, so that part is tested like the rest.
 To go back to an older version, uninstall first, and shut down as the last page says. The
 fingers have to be saved again.
 
-An update keeps all saved fingers and passwords. If another person is signed in, their
+Updates between T1WinBridge builds keep saved fingers and passwords. If another person is signed in, their
 sign-in screen can still have the old tile open. Then Setup asks for a restart, and you
 choose when.
 
@@ -530,36 +533,36 @@ run this in PowerShell as administrator, and then shut the Mac down with `shutdo
 Windows refuses that too while another person is signed in.
 
 ```powershell
-Start-Process -Wait "C:\Program Files\T1Login\Uninstall Fingerprint Sign-in.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"
+Start-Process -Wait "C:\Program Files\T1WinBridge\Uninstall T1WinBridge.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART"
 ```
 
 ## Commands and sensor tests
 
 The app does what you need. By hand, in an administrator terminal in
-`C:\Program Files\T1Login`:
+`C:\Program Files\T1WinBridge`:
 
 | Command | What it does |
 | --- | --- |
-| `.\t1login status` | Shows what the service is doing |
-| `.\t1login diagnose` | Prints a read-only report of the T1's USB configuration, drivers and last result codes |
-| `.\t1login results` | Shows the log, with how long each part took |
-| `.\t1login people` | Shows who has a finger and a password here |
-| `.\t1login enroll [account]` | Saves the first or the second finger of this person. Ctrl+C stops it |
-| `.\t1login password [account]` | Stores the Windows password of this person. `password remove` deletes the passwords of everybody |
-| `.\t1login remove <account>` | Removes this person's fingers and password. With `1` or `2` behind it, only the finger that was saved first or last |
-| `.\t1login test now` | One sensor test that never signs in. Also `lock`, `resume` and `boot`: at the next lock, wake-up or restart |
-| `.\t1login repair` | Restores the driver links, also if making them was interrupted |
-| `.\t1login unlink` | Removes the driver links and gives the Touch Bar back to Boot Camp, after a complete shutdown |
-| `.\t1login tile try` | Puts Touch ID on the lock screen for a try. `tile on` keeps it, after a try that worked |
-| `.\t1login tile off` | Takes Touch ID off the sign-in screen for everybody, and leaves the rest |
-| `.\t1login backup verify <folder>` | Compares a copy of Apple's T1 files with its checksums. Setup's copy is in `C:\ProgramData\T1Login.Backup\full`. `.\t1login backup <new folder>` makes one on another drive. Keep it private. Saved fingers are not in it, because only this Windows can read them |
+| `.\t1winbridge status` | Shows what the service is doing |
+| `.\t1winbridge diagnose` | Prints a read-only report of the T1's USB configuration, drivers and last result codes |
+| `.\t1winbridge results` | Shows the log, with how long each part took |
+| `.\t1winbridge people` | Shows who has a finger and a password here |
+| `.\t1winbridge enroll [account]` | Saves the first or the second finger of this person. Ctrl+C stops it |
+| `.\t1winbridge password [account]` | Stores the Windows password of this person. `password remove` deletes the passwords of everybody |
+| `.\t1winbridge remove <account>` | Removes this person's fingers and password. With `1` or `2` behind it, only the finger that was saved first or last |
+| `.\t1winbridge test now` | One sensor test that never signs in. Also `lock`, `resume` and `boot`: at the next lock, wake-up or restart |
+| `.\t1winbridge repair` | Restores the driver links, also if making them was interrupted |
+| `.\t1winbridge unlink` | Removes the driver links and gives the Touch Bar back to Boot Camp, after a complete shutdown |
+| `.\t1winbridge tile try` | Puts Touch ID on the lock screen for a try. `tile on` keeps it, after a try that worked |
+| `.\t1winbridge tile off` | Takes Touch ID off the sign-in screen for everybody, and leaves the rest |
+| `.\t1winbridge backup verify <folder>` | Compares a copy of Apple's T1 files with its checksums. Setup's copy is in `C:\ProgramData\T1WinBridge.Backup\full`. `.\t1winbridge backup <new folder>` makes one on another drive. Keep it private. Saved fingers are not in it, because only this Windows can read them |
 
 An account is a name or a SID. Without one, `enroll` and `password` are for the account that
 is signed in. `status` and the log show no names. They say "person 2 of 3".
 
 If something goes wrong:
 
-- "Windows dropped the T1's driver links": run `.\t1login repair` once. This can happen
+- "Windows dropped the T1's driver links": run `.\t1winbridge repair` once. This can happen
   after another USB driver was installed, such as Apple's for an iPhone.
 - Touch ID stops by itself after two failures in a row, or at once if the T1's
   security chip locks up. Then shut down fully: hold Shift while choosing Shut down. Do
@@ -574,12 +577,12 @@ tools\Build.cmd test
 ```
 
 The first line downloads the compilers and Inno Setup, about 360 MB, into
-`%LOCALAPPDATA%\T1LoginBuild` and checks them against fixed checksums. The second builds
+`%LOCALAPPDATA%\T1WinBridgeBuild` and checks them against fixed checksums. The second builds
 the programs and tests them against a simulated T1 and a simulated Windows. Neither
 installs anything or needs administrator rights.
 
-After that, `powershell -ExecutionPolicy Bypass -File tools\Package.ps1` makes the Setup
-file in `build`.
+After that, `powershell -ExecutionPolicy Bypass -File tools\Package.ps1` creates
+`T1WinBridge-Setup-<version>.exe` in `build`.
 
 To look at the app without a T1 and without changing anything, run
 `build\target\release\examples\demo.exe`, followed by `new`, `touch`, `password`,
@@ -588,7 +591,7 @@ To look at the app without a T1 and without changing anything, run
 | Folder | Contents |
 | --- | --- |
 | `engine` | Talks to the T1 over USB. `engine/t1bridge` holds files from T1Bridge |
-| `service` | The background service, the app and the `t1login` command |
+| `service` | The background service, the app and the `t1winbridge` command |
 | `tile` | The option on the sign-in screen (a credential provider) |
 | `driver` | A driver package that could replace the hand-made links. Not finished |
 | `installer` | The Setup and Uninstall wizards |
@@ -597,28 +600,28 @@ To look at the app without a T1 and without changing anything, run
 
 ## Reports from other Macs
 
-If you try an experimental model, please [open an issue](https://github.com/MustafaSabur/T1Login/issues/new)
+If you try an experimental model, please [open an issue](https://github.com/MustafaSabur/T1WinBridge/issues/new)
 whether it works or fails. Tell us how far you got and whether enrollment, unlocking,
 signing in after a restart and the Touch Bar worked. You can find your model identifier
 under **System Model** in Windows System Information (`msinfo32`).
 
 After an error, close the enrollment window and run this in an administrator PowerShell
-from the folder containing the diagnostic build of `t1login.exe`. The installer for
-v0.3.2 and earlier does not include this command.
+from `C:\Program Files\T1WinBridge`. For v0.3.2, use the
+[separate diagnostics download](../README.md#troubleshooting) instead.
 
 ```powershell
-.\t1login.exe diagnose
+.\t1winbridge.exe diagnose
 ```
 
 The report compares the current USB configuration, interfaces and driver settings with
-what T1Login expects when idle. For example, `0x40000005` means an idle check failed
+what T1WinBridge expects when idle. For example, `0x40000005` means an idle check failed
 before switching USB modes. The current checks may pass if the problem has cleared.
 The command does not switch modes, test a finger, change drivers or upload anything.
 
 Review the output and paste just the report into the issue. It includes the Mac model
 and Windows build but leaves out device instance paths, account names and sign-in times.
 If you only have the older installer, include your model, Windows build and the exact
-error instead. Never share your password, your backup or any `T1Login` folder in
+error instead. Never share your password, your backup or any `T1WinBridge` folder in
 `C:\ProgramData`.
 
 The T1 protocol comes from [T1Bridge](https://github.com/standardagents/t1bridge). This
@@ -626,7 +629,7 @@ project would not exist without it. How to draw on the Touch Bar was learned fro
 `appletbdrm` driver by Kerem Karabay. None of its code is used here.
 
 The licenses of T1Bridge and the Rust libraries are in `THIRD-PARTY-NOTICES.txt`. Setup puts
-them in `C:\Program Files\T1Login\licenses`, with those of the compilers' own libraries,
+them in `C:\Program Files\T1WinBridge\licenses`, with those of the compilers' own libraries,
 which are also in the programs.
 
 Touch ID, Touch Bar, MacBook Pro and Boot Camp are trademarks of Apple Inc. Windows is a

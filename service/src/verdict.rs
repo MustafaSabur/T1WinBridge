@@ -37,7 +37,7 @@ fn locked_up(step: u32, detail: u32) -> bool {
         _ => false,
     }
 }
-pub const LINKS: &str = "Windows dropped the T1's driver links. Run: t1login repair";
+pub const LINKS: &str = "Windows dropped the T1's driver links. Run: t1winbridge repair";
 
 /// Another program has the T1 for a moment, or this one while it repairs the drivers of the
 /// Touch Bar.

@@ -168,7 +168,7 @@ mod tests {
     use super::*;
     #[test]
     fn copies_verify_and_never_overwrite() {
-        let root = std::env::temp_dir().join(format!("t1login-backup-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("t1winbridge-backup-{}", std::process::id()));
         let (src, dst) = (root.join("src"), root.join("dst"));
         fs::create_dir_all(src.join("sub")).unwrap();
         fs::write(src.join("FDRData"), b"synthetic").unwrap();
@@ -191,7 +191,8 @@ mod tests {
     }
     #[test]
     fn a_copy_is_needed_as_long_as_an_original_is_missing() {
-        let root = std::env::temp_dir().join(format!("t1login-originals-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("t1winbridge-originals-{}", std::process::id()));
         let (src, dst) = (root.join("src"), root.join("dst"));
         fs::create_dir_all(src.join("sub")).unwrap();
         fs::write(src.join("FDRData"), b"synthetic").unwrap();

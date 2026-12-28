@@ -255,7 +255,7 @@ mod tests {
     }
     #[test]
     fn a_file_is_read_through_a_mapping() {
-        let path = std::env::temp_dir().join(format!("t1login-mapped-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("t1winbridge-mapped-{}", std::process::id()));
         // More than one page, and not a whole number of them.
         let data: Vec<u8> = (0..70_001u32).map(|n| (n % 251) as u8).collect();
         std::fs::write(&path, &data).unwrap();

@@ -64,7 +64,7 @@ impl Service {
     /// Create it, or point the existing one to this program.
     pub fn install(program: &Path) -> Done<Self> {
         let command = wide(format!("\"{}\"", program.display()));
-        let shown = w!("Fingerprint Sign-in service");
+        let shown = w!("T1WinBridge service");
         let this = match Self::open()? {
             Some(this) => {
                 // SAFETY: an open service and terminated text. The account stays.

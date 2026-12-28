@@ -145,7 +145,7 @@ fn play(
         eprintln!("Skipped: T1_TILE_CONTRACT is not set. Use tools\\Build.cmd test.");
         return None;
     };
-    let name = format!(r"\\.\pipe\T1Login.Bench.{}.{label}", std::process::id());
+    let name = format!(r"\\.\pipe\T1WinBridge.Bench.{}.{label}", std::process::id());
     let stop = Arc::new(Stop::new().unwrap());
     let server = Server::create(&name, w!("D:P(A;;GA;;;OW)"), stop.clone()).unwrap();
     let (events, inbox) = channel();

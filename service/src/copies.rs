@@ -117,7 +117,7 @@ mod tests {
     const ABC: &str = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
     #[test]
     fn a_copy_counts_only_if_it_is_complete_and_unchanged() {
-        let root = std::env::temp_dir().join(format!("t1login-copies-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("t1winbridge-copies-{}", std::process::id()));
         fs::create_dir_all(root.join("EMBEDDEDOS")).unwrap();
         let file = root.join(CALIBRATION);
         let write = |sums: &str| fs::write(root.join(LIST), sums).unwrap();

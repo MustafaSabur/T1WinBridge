@@ -43,9 +43,9 @@ pub type Result<T> = std::result::Result<T, Failure>;
 
 /// The service's folder. Only LocalSystem can read what is in it, with its own DPAPI keys: so
 /// the records are readable before anyone signs in, and never by another account.
-pub const FOLDER: &str = "T1Login.Private";
+pub const FOLDER: &str = "T1WinBridge.Private";
 /// The records stay readable only as long as this and the names do not change.
-const PURPOSE: &str = "T1Login/service/v1";
+const PURPOSE: &str = "T1WinBridge/service/v1";
 const MAX_VALUE: usize = 34 * 1024 * 1024;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Record {
@@ -596,8 +596,11 @@ mod tests {
         assert_eq!(open(Record::Keybag).unwrap().0, plain);
         assert!(open(Record::AntiReplay).is_err() && open(Record::Next).is_err());
         // Saved records can only be read under these names.
-        assert_eq!(Record::Pair.purpose(), "T1Login/service/v1/pair.bin");
-        assert_eq!(Record::Password.purpose(), "T1Login/service/v1/signin.bin");
+        assert_eq!(Record::Pair.purpose(), "T1WinBridge/service/v1/pair.bin");
+        assert_eq!(
+            Record::Password.purpose(),
+            "T1WinBridge/service/v1/signin.bin"
+        );
     }
     #[test]
     fn an_ordinary_account_cannot_open_the_vault() {

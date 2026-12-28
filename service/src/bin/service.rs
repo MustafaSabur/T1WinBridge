@@ -1,5 +1,5 @@
 #![windows_subsystem = "windows"]
-use t1login::{bar, scm};
+use t1winbridge::{bar, scm};
 
 fn main() -> std::process::ExitCode {
     if std::env::args().nth(1).as_deref() == Some(bar::WORD) {

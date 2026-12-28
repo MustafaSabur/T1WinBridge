@@ -3,8 +3,8 @@ Download the compilers and libraries that Build.cmd uses, about 360 MB, and chec
 them against the checksums below. Everything goes into one folder. Nothing is
 installed and no administrator rights are needed. To undo it, delete the folder.
 
-  .\Get-Compiler.ps1                     into %LOCALAPPDATA%\T1LoginBuild
-  .\Get-Compiler.ps1 -Folder D:\T1Tools  elsewhere. Set T1LOGIN_TOOLS to that
+  .\Get-Compiler.ps1                     into %LOCALAPPDATA%\T1WinBridgeBuild
+  .\Get-Compiler.ps1 -Folder D:\T1Tools  elsewhere. Set T1WINBRIDGE_TOOLS to that
                                          folder before you run Build.cmd
 
 A folder name without spaces keeps your Windows account name out of the programs.
@@ -14,7 +14,7 @@ $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 if (-not $Folder) {
-    $Folder = if ($env:T1LOGIN_TOOLS) { $env:T1LOGIN_TOOLS } else { Join-Path $env:LOCALAPPDATA 'T1LoginBuild' }
+    $Folder = if ($env:T1WINBRIDGE_TOOLS) { $env:T1WINBRIDGE_TOOLS } else { Join-Path $env:LOCALAPPDATA 'T1WinBridgeBuild' }
 }
 
 $llvm = 'llvm-mingw-20261215-ucrt-x86_64'

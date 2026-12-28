@@ -571,7 +571,7 @@ mod tests {
     /// The driver package must link the same functions to the same IDs.
     #[test]
     fn the_driver_package_names_exactly_these_functions() {
-        let inf = include_str!("../../driver/T1Login.inf").replace("\r\n", "\n");
+        let inf = include_str!("../../driver/T1WinBridge.inf").replace("\r\n", "\n");
         let lines: Vec<&str> = inf
             .lines()
             .map(|l| l.split(';').next().unwrap_or("").trim())

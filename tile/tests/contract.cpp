@@ -47,7 +47,7 @@ void reset() {
     *setup={};
     setup->allowed=true;
     listed({Me});
-    swprintf(setup->pipe,200,L"\\\\.\\pipe\\T1Login.TileTest.%lu.%u",GetCurrentProcessId(),++number);
+    swprintf(setup->pipe,200,L"\\\\.\\pipe\\T1WinBridge.TileTest.%lu.%u",GetCurrentProcessId(),++number);
     setup->service={true,GetCurrentProcessId()};
     setup->timing={600,40,3'000,150,3'000,150,30,5'000,3'000};
 }
@@ -1052,7 +1052,7 @@ bool cycles(const Library& dll) {
     }
     CHECK(after<=before+4);
     CHECK(setup->used==100 && !setup->unused);
-    CHECK(FreeLibrary(dll.module) && pump([]{return !GetModuleHandleW(L"T1LoginTileTest.dll");}));
+    CHECK(FreeLibrary(dll.module) && pump([]{return !GetModuleHandleW(L"T1WinBridgeTileTest.dll");}));
     puts("PASS  100 sign-in screens, nothing left behind, DLL unloads");
     return true;
 }
@@ -1103,7 +1103,7 @@ int live(const Library& dll, int count, wchar_t** args) {
 
 int wmain(int count, wchar_t** args) {
     if(FAILED(CoInitializeEx(nullptr,COINIT_APARTMENTTHREADED))) return 2;
-    const Library dll(L"T1LoginTileTest.dll"), real(L"T1LoginTile.dll");
+    const Library dll(L"T1WinBridgeTileTest.dll"), real(L"T1WinBridgeTile.dll");
     if(count>1) return wcscmp(args[1],L"live")==0 ? live(dll,count,args) : 2;
     if(!dll.setup) {fprintf(stderr,"FAIL the test DLL was not found\n"); return 1;}
     setup=dll.setup();

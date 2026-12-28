@@ -1,18 +1,18 @@
 ; The Setup and Uninstall wizards, made with Inno Setup. tools\Package.ps1 builds this.
-; They copy and delete files. For the rest they run "t1login setup": see
+; They copy and delete files. For the rest they run "t1winbridge setup": see
 ; service\src\setup.rs, which is where the reasons are.
 #ifndef Version
   #error Run tools\Package.ps1, which passes the version.
 #endif
-#define Name "Fingerprint Sign-in for Boot Camp"
+#define Name "T1WinBridge"
 ; Windows shows the name of this file when it asks for permission.
-#define Remover "Uninstall Fingerprint Sign-in"
+#define Remover "Uninstall T1WinBridge"
 ; With /SILENT alone, Inno Setup asks nothing and shows only the progress. The rest is here.
 #define Pages "/SILENT /NORESTART /WIZARD /LOG"
 ; The app creates one of these while it is open. The first name is from versions for one person,
 ; and is seen only where that person is signed in.
-#define AppMutex "T1Login.App,Global\T1Login.App"
-#define Entry "Software\Microsoft\Windows\CurrentVersion\Uninstall\T1Login_is1"
+#define AppMutex "T1WinBridge.App,Global\T1WinBridge.App"
+#define Entry "Software\Microsoft\Windows\CurrentVersion\Uninstall\T1WinBridge_is1"
 #ifndef Programs
   #define Programs "..\build\target\release"
 #endif
@@ -20,23 +20,25 @@
 [Setup]
 #ifdef Test
 ; For tools\Test-Installer.ps1: no administrator rights, nothing outside one folder.
-AppId=T1Login.Test
+#define Menu "{app}"
+AppId=T1WinBridge.Test
 DefaultDirName={#Test}
 PrivilegesRequired=lowest
 CreateUninstallRegKey=no
 #else
-AppId=T1Login
-DefaultDirName={autopf}\T1Login
+#define Menu "{autoprograms}"
+AppId=T1WinBridge
+DefaultDirName={autopf}\T1WinBridge
 PrivilegesRequired=admin
 AppMutex={#AppMutex}
-SetupMutex=Global\T1Login.Setup
+SetupMutex=Global\T1WinBridge.Setup
 #endif
 AppName={#Name}
 AppVersion={#Version}
 AppVerName={#Name}
 AppPublisher=Mustafa Sabur
 UninstallDisplayName={#Name}
-UninstallDisplayIcon={app}\FingerprintSignIn.exe
+UninstallDisplayIcon={app}\T1WinBridgeApp.exe
 VersionInfoVersion={#Version}
 VersionInfoDescription={#Name} Setup
 MinVersion=10.0.22000
@@ -62,13 +64,13 @@ SetupIconFile=..\assets\app.ico
 Compression=lzma2/max
 SolidCompression=yes
 OutputDir=..\build
-OutputBaseFilename=FingerprintSignIn-Setup-{#Version}
+OutputBaseFilename={#Name}-Setup-{#Version}
 
 [Messages]
 SetupAppTitle={#Name}
 SetupWindowTitle={#Name}
 UninstallAppFullTitle={#Name}
-WelcomeLabel1=Touch ID for signing in to Windows
+WelcomeLabel1=Touch ID and Touch Bar for Windows
 WelcomeLabel2=Setup adds the Touch ID sensor of your MacBook Pro to the Windows sign-in screen. Up to three people can use it, each with one or two fingers.%n%nIt also draws the keys on the Touch Bar, because Apple's own keys stop working while Touch ID is on. They do the same as before.%n%nYour password and PIN keep working. You can remove it at any time in Windows Settings > Apps.
 ClickNext=
 SetupAppRunningError=%1 is still open. Close it, then choose OK.%n%nIs another person signed in to Windows? Then it can be open there.
@@ -93,12 +95,12 @@ Name: "{app}\licenses"; Flags: uninsalwaysuninstall
 
 [Files]
 ; Used before anything is installed.
-Source: "{#Programs}\t1login.exe"; Flags: dontcopy
-Source: "{#Programs}\t1login.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#Programs}\T1LoginService.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#Programs}\FingerprintSignIn.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Programs}\t1winbridge.exe"; Flags: dontcopy
+Source: "{#Programs}\t1winbridge.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Programs}\T1WinBridgeService.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Programs}\T1WinBridgeApp.exe"; DestDir: "{app}"; Flags: ignoreversion
 ; The sign-in screen of another account can still have this one open.
-Source: "{#Programs}\T1LoginTile.dll"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "{#Programs}\T1WinBridgeTile.dll"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
 Source: "..\docs\Recovery.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}\licenses"; Flags: ignoreversion
 Source: "..\build\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
@@ -109,20 +111,18 @@ Source: "..\build\licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
 Type: files; Name: "{app}\*"
 Type: files; Name: "{app}\licenses\*"
 
-#ifndef Test
 [Icons]
-Name: "{autoprograms}\{#Name}"; Filename: "{app}\FingerprintSignIn.exe"
-#endif
+Name: "{#Menu}\{#Name}"; Filename: "{app}\T1WinBridgeApp.exe"
 
 [Run]
-Filename: "{app}\FingerprintSignIn.exe"; Description: "Open Fingerprint Sign-in now"; Flags: postinstall nowait skipifsilent runascurrentuser
+Filename: "{app}\T1WinBridgeApp.exe"; Description: "Open {#Name} now"; Flags: postinstall nowait skipifsilent runascurrentuser
 
 [Code]
 var
   Prepared, Done, Experimental: Boolean;
   Problem: String;
 
-{ Run one step of "t1login setup". Words is what it had to say on its error output. }
+{ Run one step of "t1winbridge setup". Words is what it had to say on its error output. }
 function Step(const Folder, What: String; var Words: String): Boolean;
 var
   Code, I: Integer;
@@ -130,7 +130,7 @@ var
 begin
   Words := '';
   try
-    Result := ExecAndCaptureOutput(AddBackslash(Folder) + 't1login.exe', 'setup ' + What, '',
+    Result := ExecAndCaptureOutput(AddBackslash(Folder) + 't1winbridge.exe', 'setup ' + What, '',
       SW_SHOWNORMAL, ewWaitUntilTerminated, Code, Output) and (Code = 0);
     for I := 0 to GetArrayLength(Output.StdErr) - 1 do
       Words := Words + Output.StdErr[I] + #13#10;
@@ -149,7 +149,20 @@ function InitializeSetup: Boolean;
 var
   Words: String;
 begin
-  ExtractTemporaryFile('t1login.exe');
+  Result := False;
+#ifdef Test
+  if GetEnv('T1WINBRIDGE_SIM_LEGACY') = '1' then begin
+#else
+  { Both services would control the same T1 and sign-in tile. }
+  if RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\T1Login') or
+     RegKeyExists(HKLM, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\T1Login_is1') then begin
+#endif
+    SuppressibleMsgBox('Uninstall Fingerprint Sign-in for Boot Camp in Windows Settings > Apps, ' +
+      'then shut down fully before installing T1WinBridge. You will need to enroll again.',
+      mbCriticalError, MB_OK, IDOK);
+    Exit;
+  end;
+  ExtractTemporaryFile('t1winbridge.exe');
   Result := Step(ExpandConstant('{tmp}'), 'check', Words);
   if not Result then begin
     SuppressibleMsgBox(Words, mbCriticalError, MB_OK, IDOK);
@@ -174,8 +187,8 @@ var
 begin
 #ifndef Test
   { /DIR=... could choose another one. Uninstall deletes all files in it. }
-  if CompareText(ExpandConstant('{app}'), ExpandConstant('{autopf}\T1Login')) <> 0 then begin
-    Result := ExpandConstant('This program can only be in {autopf}\T1Login. Start Setup without /DIR.');
+  if CompareText(ExpandConstant('{app}'), ExpandConstant('{autopf}\T1WinBridge')) <> 0 then begin
+    Result := ExpandConstant('This program can only be in {autopf}\T1WinBridge. Start Setup without /DIR.');
     Exit;
   end;
 #endif
@@ -261,7 +274,7 @@ var
   Words: String;
 begin
   if Prepared and not Done and (Problem = '') and
-    FileExists(ExpandConstant('{app}\t1login.exe')) then
+    FileExists(ExpandConstant('{app}\t1winbridge.exe')) then
     Step(ExpandConstant('{app}'), 'start', Words);
 end;
 
@@ -453,7 +466,7 @@ begin
   if not ShutDown then
     Exit;
 #ifdef Test
-  SaveStringToFile(GetEnv('T1LOGIN_SIM') + '\calls', 'shutdown ', True);
+  SaveStringToFile(GetEnv('T1WINBRIDGE_SIM') + '\calls', 'shutdown ', True);
 #else
   { It does not force anything. Windows refuses while another person is signed in. }
   while not Exec(ExpandConstant('{sys}\shutdown.exe'), '/s /t 0', '', SW_HIDE,

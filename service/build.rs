@@ -42,7 +42,7 @@ fn resource(name: &str, what: &str, level: Option<&str>) -> String {
          FILETYPE 1\nBEGIN\nBLOCK \"StringFileInfo\"\nBEGIN\nBLOCK \"040904b0\"\nBEGIN\n\
          VALUE \"FileDescription\", \"{what}\"\nVALUE \"FileVersion\", \"{version}\"\n\
          VALUE \"InternalName\", \"{name}\"\nVALUE \"OriginalFilename\", \"{name}.exe\"\n\
-         VALUE \"ProductName\", \"Fingerprint Sign-in for Boot Camp\"\n\
+         VALUE \"ProductName\", \"T1WinBridge\"\n\
          VALUE \"ProductVersion\", \"{version}\"\nEND\nEND\nBLOCK \"VarFileInfo\"\nBEGIN\n\
          VALUE \"Translation\", 0x409, 1200\nEND\nEND\n"
     );
@@ -63,11 +63,11 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=../assets/app.ico");
     println!("cargo:rerun-if-env-changed=WINDRES");
-    let app = "Fingerprint Sign-in for Boot Camp";
+    let app = "T1WinBridge";
     for (name, what, level) in [
-        ("FingerprintSignIn", app, Some("requireAdministrator")),
-        ("T1LoginService", "Fingerprint Sign-in service", None),
-        ("t1login", "Fingerprint Sign-in command line", None),
+        ("T1WinBridgeApp", app, Some("requireAdministrator")),
+        ("T1WinBridgeService", "T1WinBridge service", None),
+        ("t1winbridge", "T1WinBridge command line", None),
     ] {
         let object = resource(name, what, level);
         println!("cargo:rustc-link-arg-bin={name}={object}");

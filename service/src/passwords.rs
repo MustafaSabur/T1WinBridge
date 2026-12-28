@@ -64,7 +64,7 @@ impl Passwords {
 
 pub const FAILED: &str = "The password could not be stored.";
 const UNREADABLE: &str = "The stored passwords cannot be read now, so nothing was changed. Restart \
-     the Mac. If that does not help, run: t1login password remove";
+     the Mac. If that does not help, run: t1winbridge password remove";
 const STAYS: &str = "The stored password could not be deleted. Try again.";
 
 /// Nobody has one if they cannot be read.

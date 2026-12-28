@@ -9,7 +9,7 @@ use windows_sys::{
     core::{PCWSTR, w},
 };
 
-pub const FILE: &str = "T1LoginTile.dll";
+pub const FILE: &str = "T1WinBridgeTile.dll";
 /// Below HKLM\SOFTWARE. Windows loads every tile it finds in the first one.
 const PROVIDER: PCWSTR = w!(
     "Microsoft\\Windows\\CurrentVersion\\Authentication\\Credential Providers\\{4d131478-25fc-4bea-b890-808df8b207e7}"
@@ -132,7 +132,7 @@ fn add(root: &Key, dll: &Path, trial: bool) -> Step {
         // SAFETY: a fixed name and four bytes.
         worked(unsafe { RegSetValueExW(key.0, TRIAL, 0, REG_DWORD, one.as_ptr(), 4) })?;
     }
-    text(&key, null_mut(), &words("Fingerprint Sign-in"))?;
+    text(&key, null_mut(), &words("T1WinBridge"))?;
     // SAFETY: an open key.
     unsafe { RegFlushKey(root.0) };
     Ok(())
@@ -210,7 +210,7 @@ mod tests {
     ];
     #[test]
     fn a_tile_comes_and_goes_and_others_stay() {
-        let folder = std::env::temp_dir().join(format!("t1login-tile-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("t1winbridge-tile-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         let file = folder.join("test.hiv");
         let dll = PathBuf::from(r"C:\folder with space\tile.dll");

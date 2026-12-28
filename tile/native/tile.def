@@ -1,4 +1,4 @@
-LIBRARY T1LoginTile
+LIBRARY T1WinBridgeTile
 EXPORTS
     DllGetClassObject PRIVATE
     DllCanUnloadNow PRIVATE

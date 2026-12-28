@@ -2,7 +2,7 @@
 
 namespace t1::sys {
 namespace {
-constexpr PCWSTR Settings=L"SOFTWARE\\T1Login";
+constexpr PCWSTR Settings=L"SOFTWARE\\T1WinBridge";
 // Kept across restarts, so turning the Mac off and on also counts. The service
 // clears it after every sign-in, see service\src\sys.rs.
 constexpr PCWSTR Loads=L"TileLoads";
@@ -103,7 +103,7 @@ Service service() noexcept {
     Service out={false,0};
     SC_HANDLE manager=OpenSCManagerW(nullptr,nullptr,SC_MANAGER_CONNECT);
     if(!manager) return out;
-    if(SC_HANDLE handle=OpenServiceW(manager,L"T1Login",SERVICE_QUERY_STATUS)) {
+    if(SC_HANDLE handle=OpenServiceW(manager,L"T1WinBridge",SERVICE_QUERY_STATUS)) {
         out.installed=true;
         SERVICE_STATUS_PROCESS status={};
         DWORD needed=0;
@@ -115,7 +115,7 @@ Service service() noexcept {
     CloseServiceHandle(manager);
     return out;
 }
-PCWSTR pipe() noexcept {return L"\\\\.\\pipe\\T1Login.SignIn";}
+PCWSTR pipe() noexcept {return L"\\\\.\\pipe\\T1WinBridge.SignIn";}
 DWORD last_input() noexcept {
     LASTINPUTINFO info={sizeof(info),0};
     return GetLastInputInfo(&info) ? info.dwTime : 0;

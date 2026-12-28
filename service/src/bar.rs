@@ -34,7 +34,7 @@ use windows_sys::Win32::{
     System::Registry::{HKEY_USERS, RRF_RT_REG_DWORD, RegGetValueW},
 };
 
-/// What `T1LoginService.exe` is started with to be this helper.
+/// What `T1WinBridgeService.exe` is started with to be this helper.
 pub const WORD: &str = "bar";
 /// How it ended.
 const DONE: u8 = 0;

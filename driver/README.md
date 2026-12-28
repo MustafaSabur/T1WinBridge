@@ -1,10 +1,10 @@
 # Driver package
 
-**State: only the text file `T1Login.inf` exists. It has not been signed,
+**State: only the text file `T1WinBridge.inf` exists. It has not been signed,
 installed or checked with Microsoft's own tools.**
 
-T1Login talks to three functions inside the T1 through Windows' own WinUSB
-driver. Today `t1login enroll` makes those links itself, because no package names them.
+T1WinBridge talks to three functions inside the T1 through Windows' own WinUSB
+driver. Today `t1winbridge enroll` makes those links itself, because no package names them.
 Windows drops such a choice whenever another WinUSB driver is installed. This
 package names the three functions, so Windows keeps the links by itself.
 
@@ -20,7 +20,7 @@ package names the three functions, so Windows keeps the links by itself.
   Touch Bar's two functions, `MI_02` and `MI_03`, are not in it: in Boot Camp mode the
   same numbers belong to the keyboard and the light sensor.
 - These functions exist only while the T1 is in its full USB mode, so the package
-  does nothing until T1Login switches the T1.
+  does nothing until T1WinBridge switches the T1.
 
 ## Before a release
 
@@ -32,7 +32,7 @@ package names the three functions, so Windows keeps the links by itself.
    with an ordinary code signing certificate, after a question to the user. That
    is not confirmed yet for the current Windows 11.
 3. Test on a Mac that never had the hand-made links, and on one that has them.
-   Check first that `t1login unlink` and an uninstall still leave the T1 as it
+   Check first that `t1winbridge unlink` and an uninstall still leave the T1 as it
    was, because undoing the hand-made links was written without this package.
 4. Test that another WinUSB driver, such as Apple's for an iPhone, no longer
    removes the links.

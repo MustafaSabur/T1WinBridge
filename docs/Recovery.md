@@ -1,10 +1,13 @@
 # Trouble signing in?
 
-Fingerprint Sign-in for Boot Camp adds one way to sign in. It never hides or changes your
-password or PIN. So first: choose **Sign-in options**, and sign in with your password or
-PIN. Then open **Fingerprint Sign-in** in the Start menu and choose **Turn off** or **Turn off
-for all**, or remove it in **Windows Settings > Apps**. Only an administrator can do that, and
-it is for everybody who uses Touch ID here.
+Choose **Sign-in options** and sign in with your Windows password or PIN.
+Then open **T1WinBridge** in the Start menu and choose **Turn off** or **Turn off
+for all**, or remove it in **Windows Settings > Apps**. Only an administrator
+can do that, and the change affects everyone who uses Touch ID on this Mac.
+
+If you installed **Fingerprint Sign-in for Boot Camp** (v0.3.2 or earlier), use
+[the original recovery instructions](https://github.com/MustafaSabur/T1WinBridge/blob/v0.3.2/docs/Recovery.md).
+The folder and file names are different.
 
 Keep this page on your phone. You need it when you cannot open it on the Mac. Is the disk
 encrypted with BitLocker? Then keep its recovery key there too, because the blue menu can
@@ -18,7 +21,7 @@ ask for it.
   sensor again.
 - **It asks for your password.** Sign in once with your password or PIN. After five wrong
   touches in a row, Touch ID stops for everybody until one of you did that.
-- **You have a new Windows password.** An administrator opens **Fingerprint Sign-in**,
+- **You have a new Windows password.** An administrator opens **T1WinBridge**,
   chooses **People**, opens your name and chooses **Change password**. You type the new one.
 - **Fingerprint recognition is unreliable.** In **People**, select your account
   and choose **Add a finger**. If both slots are full, use **Remove a finger**
@@ -36,7 +39,7 @@ stays off until someone signs in. So first:
 - The screen hangs: hold the power button until the Mac is off, and start it again. Do
   this up to three times.
 
-That needs no keyboard and no menu. Then sign in, open **Fingerprint Sign-in** and choose
+That needs no keyboard and no menu. Then sign in, open **T1WinBridge** and choose
 **Turn off** or **Turn off for all**. Otherwise it is back the next time the screen is locked.
 
 If it does not help, use Safe Mode. It does not run there.
@@ -47,8 +50,8 @@ If it does not help, use Safe Mode. It does not run there.
    built-in keyboard may not work in the blue menu. Then use a USB keyboard.
 3. Sign in to an administrator account with the **password**. A PIN may not work in Safe
    Mode.
-4. Remove it: press Windows+R, type `C:\Program Files\T1Login`, press Enter, and open
-   **Uninstall Fingerprint Sign-in** in that folder.
+4. Remove it: press Windows+R, type `C:\Program Files\T1WinBridge`, press Enter, and open
+   **Uninstall T1WinBridge** in that folder.
 5. Choose **Shut down now** at the end, then start the Mac again.
 
 If Safe Mode does not start either, or Uninstall does not work there, open Troubleshoot,
@@ -56,7 +59,7 @@ Advanced options, Command Prompt in the blue menu, and take the file away that t
 screen loads:
 
 ```
-ren "C:\Program Files\T1Login\T1LoginTile.dll" T1LoginTile.off
+ren "C:\Program Files\T1WinBridge\T1WinBridgeTile.dll" T1WinBridgeTile.off
 ```
 
 Windows skips a file that is missing. If the folder is not found, Windows is on another
@@ -72,7 +75,7 @@ At first, Touch ID is on the lock screen for a try, in memory only. After **Rest
 or after holding the power button until the Mac is off, Windows has forgotten it. **Shut
 down** is not enough, because Windows' fast startup keeps the memory of the last session.
 
-Can you still sign in with your password? Then open **Fingerprint Sign-in** and choose **Not
+Can you still sign in with your password? Then open **T1WinBridge** and choose **Not
 now**, or close its window. That ends the try too.
 
 ## The Touch Bar stays dark
@@ -103,7 +106,7 @@ behind the sensor, the Touch Bar and the camera. The line above helps then too.
 
 ## The copy of Apple's T1 files
 
-Setup copies them from the EFI partition to `C:\ProgramData\T1Login.Backup`, with
+Setup copies them from the EFI partition to `C:\ProgramData\T1WinBridge.Backup`, with
 checksums. Nothing here ever writes to that partition, or has a command that restores to
 it. Uninstall deletes the copy only if the originals are still there. If it says that they are
 not, keep the copy and get help before writing anything back.

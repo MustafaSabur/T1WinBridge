@@ -144,8 +144,8 @@ name = "t1-platform"
 version = "0.0.0"
 
 [[package]]
-name = "t1login"
-version = "0.3.2"
+name = "t1winbridge"
+version = "0.4.0"
 dependencies = [
  "t1-windows",
  "windows-sys",

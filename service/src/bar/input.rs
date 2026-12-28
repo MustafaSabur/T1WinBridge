@@ -339,7 +339,7 @@ pub fn protected() -> bool {
 struct Window(HWND);
 impl Window {
     fn new() -> io::Result<Self> {
-        let name = w!("T1Login.TouchBar");
+        let name = w!("T1WinBridge.TouchBar");
         let want = |flags, window| RAWINPUTDEVICE {
             usUsagePage: 1,
             usUsage: 6,

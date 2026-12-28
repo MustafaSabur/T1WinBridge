@@ -1,6 +1,6 @@
 # Finds Inno Setup and the license texts, and builds the installer. Dot-sourced by
 # Package.ps1 and Test-Installer.ps1.
-$tools = if ($env:T1LOGIN_TOOLS) { $env:T1LOGIN_TOOLS } else { Join-Path $env:LOCALAPPDATA 'T1LoginBuild' }
+$tools = if ($env:T1WINBRIDGE_TOOLS) { $env:T1WINBRIDGE_TOOLS } else { Join-Path $env:LOCALAPPDATA 'T1WinBridgeBuild' }
 $version = [regex]::Match([IO.File]::ReadAllText("$project\service\Cargo.toml"), '(?m)^version = "([^"]+)"').Groups[1].Value
 
 # The programs contain parts of the compilers' own libraries.

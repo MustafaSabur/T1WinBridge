@@ -1,6 +1,6 @@
 [package]
-name = "t1login"
-version = "0.3.2"
+name = "t1winbridge"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.91"
 publish = false
@@ -14,20 +14,20 @@ resolver = "3"
 path = "src/lib.rs"
 
 [[bin]]
-name = "T1LoginService"
+name = "T1WinBridgeService"
 path = "src/bin/service.rs"
 test = false
 bench = false
 
 [[bin]]
-name = "FingerprintSignIn"
+name = "T1WinBridgeApp"
 path = "src/bin/app.rs"
 test = false
 bench = false
 
 [[bin]]
-name = "t1login"
-path = "src/bin/t1login.rs"
+name = "t1winbridge"
+path = "src/bin/t1winbridge.rs"
 test = false
 bench = false
 

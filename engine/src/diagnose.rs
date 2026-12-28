@@ -138,7 +138,7 @@ pub fn report() -> Vec<String> {
     });
     lines.push(match binding::links() {
         Ok(links) => format!(
-            "Recorded driver links: {} T1Login, {} incomplete, {} other WinUSB",
+            "Recorded driver links: {} T1WinBridge, {} incomplete, {} other WinUSB",
             links.ours, links.marks, links.foreign
         ),
         Err(_) => "Recorded driver links: unavailable".into(),

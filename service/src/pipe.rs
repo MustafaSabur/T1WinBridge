@@ -288,7 +288,7 @@ mod tests {
     }
     impl Rig {
         fn new(label: &str) -> Self {
-            let name = format!(r"\\.\pipe\T1Login.Test.{}.{label}", std::process::id());
+            let name = format!(r"\\.\pipe\T1WinBridge.Test.{}.{label}", std::process::id());
             let stop = Arc::new(Stop::new().unwrap());
             let (halted, seen) = (Arc::<AtomicBool>::default(), Arc::<AtomicUsize>::default());
             let server = server(&name, stop.clone()).unwrap();

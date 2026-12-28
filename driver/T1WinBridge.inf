@@ -1,5 +1,5 @@
 ; Links three internal functions of Apple's T1 chip to Windows' own WinUSB driver,
-; so the T1Login service can talk to them. This package has no code of its own.
+; so the T1WinBridge service can talk to them. This package has no code of its own.
 ;
 ; It names nothing else of the T1. The camera, the Touch Bar and the T1 as a whole
 ; keep the drivers they have.
@@ -11,7 +11,7 @@ Signature   = "$Windows NT$"
 Class       = USBDevice
 ClassGuid   = {88BAE032-5A81-49f0-BC3D-A4FF138216D6}
 Provider    = %Provider%
-CatalogFile = T1Login.cat
+CatalogFile = T1WinBridge.cat
 DriverVer   = 12/24/2026,0.1.0.0
 PnpLockdown = 1
 
@@ -79,8 +79,8 @@ HKR,,DeviceInterfaceGUIDs,0x10000,"{e27dc965-f151-4170-9fcb-f7b1184f4155}"
 HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GA;;;BA)"
 
 [Strings]
-Provider = "T1Login"
-Maker    = "T1Login"
+Provider = "T1WinBridge"
+Maker    = "T1WinBridge"
 Control  = "Apple T1 link for Touch ID (control)"
 Data     = "Apple T1 link for Touch ID (data)"
 Sep      = "Apple T1 security chip link for Touch ID"

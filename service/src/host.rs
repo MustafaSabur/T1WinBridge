@@ -253,7 +253,7 @@ impl Block {
             }
             Self::Leaving => "The Mac is going to sleep or shutting down.",
             Self::InUse => IN_USE,
-            Self::NoRecords => "No finger is saved. Run: t1login enroll",
+            Self::NoRecords => "No finger is saved. Run: t1winbridge enroll",
             Self::Protected => {
                 "Stopped after errors, to protect the T1. Shut the Mac down fully \
                  (hold Shift while choosing Shut down), then start it."
@@ -956,7 +956,7 @@ impl<W: World> Host<W> {
             Command::Results => text(self.world.history()),
             Command::Test(Trigger::Now) => {
                 self.start(Job::Test(Trigger::Now)).map_err(Block::words)?;
-                text("Started. To see how it goes: t1login results".into())
+                text("Started. To see how it goes: t1winbridge results".into())
             }
             Command::Test(trigger) => {
                 if self.people().is_empty() {
@@ -1164,7 +1164,7 @@ impl<W: World> Host<W> {
             if self.world.linked() {
                 "present"
             } else {
-                "missing, run: t1login repair"
+                "missing, run: t1winbridge repair"
             },
             match &self.running {
                 None => "nothing",

@@ -1,6 +1,6 @@
 //! What an administrator does on the desktop: save someone's fingers, store their password,
 //! remove a finger or a person, make or remove the driver links. The service does all of it but the links.
-//! The app and the `t1login` command share this. Everything that is worth telling goes
+//! The app and the `t1winbridge` command share this. Everything that is worth telling goes
 //! through `say`.
 use crate::{
     account::{Stored, Wide},
@@ -25,7 +25,7 @@ use t1_windows::{
 pub type Done<T = ()> = Result<T, String>;
 pub type Say<'a> = &'a mut dyn FnMut(&str);
 
-pub const NOT_RUNNING: &str = "The T1Login service is not running.";
+pub const NOT_RUNNING: &str = "The T1WinBridge service is not running.";
 /// The app shows this one too, whatever else happened.
 pub const DIAGNOSTICS: &str =
     "Windows' Diagnostic Policy Service did not restart. Restart the Mac soon.";
@@ -215,7 +215,7 @@ pub fn repair(say: Say) -> Done {
         return Ok(());
     }
     Err(format!(
-        "{NO_BAR} Restart the Mac, then try again. If that does not help, \"t1login unlink\" and a \
+        "{NO_BAR} Restart the Mac, then try again. If that does not help, \"t1winbridge unlink\" and a \
          full shutdown bring Boot Camp's own keys back, without Touch ID."
     ))
 }
@@ -336,7 +336,7 @@ pub fn unlink(say: Say) -> Done {
     }
     say(
         "The driver links are gone. To get the Touch Bar back, shut the Mac down completely: \
-         shutdown /s /t 0. Touch ID needs: t1login repair",
+         shutdown /s /t 0. Touch ID needs: t1winbridge repair",
     );
     Ok(())
 }

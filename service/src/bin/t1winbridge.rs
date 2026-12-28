@@ -1,4 +1,4 @@
-//! The `t1login` command: administrator tool for the background service, and what
+//! The `t1winbridge` command: administrator tool for the background service, and what
 //! Setup and Uninstall run.
 use std::{
     io::Write,
@@ -14,7 +14,7 @@ use t1_windows::{
     touchbar,
     vault::require_console_owner,
 };
-use t1login::{
+use t1winbridge::{
     account::{self, MAX_PASSWORD, Wide},
     copies, enroll,
     host::Trigger,
@@ -31,38 +31,38 @@ use windows_sys::Win32::System::Console::{
 };
 
 const HELP: &str = "\
-t1login - built-in Touch ID for a MacBook Pro with a T1 chip
+T1WinBridge - Touch ID and Touch Bar for Windows on T1 Macs
 
-  t1login status                     show what the service is doing
-  t1login diagnose                   show a read-only report for troubleshooting
-  t1login results                    show the log
-  t1login people                     list everyone with a saved finger
-  t1login enroll [account]           save a finger. Up to two each, five in all
-  t1login password [account]         store the Windows password for Touch ID sign-in
-  t1login password remove            delete all passwords and turn Touch ID sign-in off
-  t1login remove <account>           delete the fingers and the password of one person
-  t1login remove <account> 1|2       delete one of two fingers. 1 was saved first
-  t1login tile try                   show Touch ID on the lock screen until a restart
-  t1login tile on                    keep it there, after a try that worked
-  t1login tile off                   take it away. Also works in Safe Mode
-  t1login test now|lock|boot|resume  run one sensor test at that moment
-  t1login cancel                     stop the running or queued test
-  t1login backup <new folder>        copy Apple's T1 files
-  t1login backup verify <folder>     compare such a copy with its checksums
-  t1login repair                     restore the T1's driver links if Windows dropped
+  t1winbridge status                     show what the service is doing
+  t1winbridge diagnose                   show a read-only report for troubleshooting
+  t1winbridge results                    show the log
+  t1winbridge people                     list everyone with a saved finger
+  t1winbridge enroll [account]           save a finger. Up to two each, five in all
+  t1winbridge password [account]         store the Windows password for Touch ID sign-in
+  t1winbridge password remove            delete all passwords and turn Touch ID sign-in off
+  t1winbridge remove <account>           delete the fingers and the password of one person
+  t1winbridge remove <account> 1|2       delete one of two fingers. 1 was saved first
+  t1winbridge tile try                   show Touch ID on the lock screen until a restart
+  t1winbridge tile on                    keep it there, after a try that worked
+  t1winbridge tile off                   take it away. Also works in Safe Mode
+  t1winbridge test now|lock|boot|resume  run one sensor test at that moment
+  t1winbridge cancel                     stop the running or queued test
+  t1winbridge backup <new folder>        copy Apple's T1 files
+  t1winbridge backup verify <folder>     compare such a copy with its checksums
+  t1winbridge repair                     restore the T1's driver links if Windows dropped
                                      them, or if making them was interrupted
-  t1login unlink                     remove the driver links, and give the Touch Bar back
-  t1login version                    show the version
+  t1winbridge unlink                     remove the driver links, and give the Touch Bar back
+  t1winbridge version                    show the version
 
 An account is its name or its SID. Without one, it is the account that is signed in.
 
 Setup and Uninstall use these:
 
-  t1login setup check                can this Mac use it? Changes nothing
-  t1login setup prepare              copy Apple's T1 files, stop an older service
-  t1login setup install              add or update the service, and start it
-  t1login setup start                start the service again
-  t1login setup remove               remove everything but the program files
+  t1winbridge setup check                can this Mac use it? Changes nothing
+  t1winbridge setup prepare              copy Apple's T1 files, stop an older service
+  t1winbridge setup install              add or update the service, and start it
+  t1winbridge setup start                start the service again
+  t1winbridge setup remove               remove everything but the program files
 
 Run it from a terminal opened with \"Run as administrator\".";
 
@@ -83,7 +83,7 @@ fn status() -> Done {
         "Touch Bar: {}",
         match home::read() {
             Some(Home::Full) if touchbar::linked() => "drawn by this program",
-            Some(Home::Full) => "without its driver. If that stays so, run: t1login repair",
+            Some(Home::Full) => "without its driver. If that stays so, run: t1winbridge repair",
             Some(Home::BootCamp) => "left alone",
             None => "unknown",
         }
@@ -173,7 +173,7 @@ fn person(who: &str) -> Done<String> {
     });
     match all.as_slice() {
         [(one, _)] => Ok(one.sid.clone()),
-        [] => Err("Nobody with that name has a saved finger. See: t1login people".into()),
+        [] => Err("Nobody with that name has a saved finger. See: t1winbridge people".into()),
         _ => Err("Two people have that name. Give the SID of the account instead.".into()),
     }
 }
@@ -278,7 +278,7 @@ fn enroll(who: Option<&str>) -> Done {
     }
     let whose = who.map(|who| format!(" \"{who}\"")).unwrap_or_default();
     say(&format!(
-        "Now store the Windows password: t1login password{whose}"
+        "Now store the Windows password: t1winbridge password{whose}"
     ));
     Ok(())
 }
@@ -299,7 +299,7 @@ fn set_tile(want: Tile) -> Done {
     if want == Tile::On {
         if owner::last_sign_in().is_none() {
             return Err(
-                "Touch ID has not signed you in yet. Try it first: t1login tile try".into(),
+                "Touch ID has not signed you in yet. Try it first: t1winbridge tile try".into(),
             );
         }
         setup::check_recovery_menu()?;
@@ -319,7 +319,7 @@ fn main() -> ExitCode {
     let result = match args.as_slice() {
         ["status"] => status(),
         ["diagnose"] => {
-            say(&t1login::diagnose::report());
+            say(&t1winbridge::diagnose::report());
             Ok(())
         }
         ["results"] => show(Command::Results),

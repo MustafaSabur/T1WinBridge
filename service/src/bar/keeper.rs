@@ -116,7 +116,7 @@ impl<S: Stage> Keeper<S> {
             let line = match self.stage.mend() {
                 Holder::Ours => "Windows had another driver for the Touch Bar. That was put right.",
                 Holder::Other => {
-                    "Windows has another driver for the Touch Bar. Run: t1login repair"
+                    "Windows has another driver for the Touch Bar. Run: t1winbridge repair"
                 }
                 // The sensor is in use, or the T1 is away for a moment. That is no trouble.
                 Holder::Unclear => {

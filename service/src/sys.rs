@@ -20,9 +20,9 @@ use windows_sys::{
     core::{PCWSTR, w},
 };
 
-const SETTINGS: PCWSTR = w!("SOFTWARE\\T1Login");
+const SETTINGS: PCWSTR = w!("SOFTWARE\\T1WinBridge");
 /// A volatile key: Windows drops it at every restart.
-const THIS_START: PCWSTR = w!("SOFTWARE\\T1Login\\ThisStart");
+const THIS_START: PCWSTR = w!("SOFTWARE\\T1WinBridge\\ThisStart");
 const QUEUED: PCWSTR = w!("QueuedTest");
 const GUARD: PCWSTR = w!("Guard");
 /// Set while the T1 is prepared after a start.

@@ -42,8 +42,8 @@ struct Words {
 };
 constexpr PCWSTR Retry=L"Choose Use Touch ID to try again, or use your password or PIN.";
 constexpr PCWSTR Waits=L"Press a key or move the pointer to try again, or use your password or PIN.";
-constexpr PCWSTR Save=L"Sign in with your password or PIN. Then save it again in Fingerprint Sign-in. An administrator can do that.";
-constexpr PCWSTR SaveOther=L"Choose your own name and sign in with your password or PIN. Then save it again in Fingerprint Sign-in. An administrator can do that.";
+constexpr PCWSTR Save=L"Sign in with your password or PIN. Then save it again in T1WinBridge. An administrator can do that.";
+constexpr PCWSTR SaveOther=L"Choose your own name and sign in with your password or PIN. Then save it again in T1WinBridge. An administrator can do that.";
 // What the tile of `me` says.
 Words describe(const News& news, const Account& me) noexcept {
     // The finger belongs to somebody else. Then the others can still go on.

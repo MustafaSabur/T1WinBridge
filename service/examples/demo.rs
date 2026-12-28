@@ -10,7 +10,7 @@ use std::{
     thread::{sleep, spawn},
     time::Duration,
 };
-use t1login::{
+use t1winbridge::{
     account::Wide,
     app::{Desk, Warning},
     enroll::Stage,
@@ -198,7 +198,7 @@ impl Desk for Demo {
 }
 /// This program sees empty personal settings, and those mean light. The real ones stay.
 fn light() {
-    let file = std::env::temp_dir().join("T1Login-demo.hive");
+    let file = std::env::temp_dir().join("T1WinBridge-demo.hive");
     let path: Vec<u16> = file.as_os_str().encode_wide().chain([0]).collect();
     let mut empty = std::ptr::null_mut();
     // SAFETY: a terminated path, and a key that stays open.

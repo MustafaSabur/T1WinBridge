@@ -29,6 +29,6 @@ pub mod verdict;
 pub mod window;
 pub mod wire;
 
-pub const SERVICE: &str = "T1Login";
-pub const PIPE: &str = r"\\.\pipe\T1Login.Control";
-pub const SIGN_IN_PIPE: &str = r"\\.\pipe\T1Login.SignIn";
+pub const SERVICE: &str = "T1WinBridge";
+pub const PIPE: &str = r"\\.\pipe\T1WinBridge.Control";
+pub const SIGN_IN_PIPE: &str = r"\\.\pipe\T1WinBridge.SignIn";
