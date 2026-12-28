@@ -1,0 +1,7 @@
+/build/
+/engine/target/
+/service/target/
+*.log
+*.exe
+*.dll
+*.zip

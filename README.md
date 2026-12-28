@@ -1,0 +1,77 @@
+<img src="assets/icon.svg" width="96" alt="">
+
+# Fingerprint Sign-in for Boot Camp
+
+T1Login lets you sign in to Windows 11 and unlock your MacBook Pro with Touch ID.
+It also provides [Touch Bar controls](docs/Details.md#touch-bar) for brightness,
+volume, media playback and function keys while the sensor is active.
+
+## Compatible Macs
+
+Version 0.3.1 requires a 15-inch 2016 MacBook Pro with Touch Bar (`MacBookPro13,3`).
+Keep the [recovery guide](docs/Recovery.md) on another device before installing.
+
+## Requirements
+
+- Windows 11 (64-bit) with Apple's Boot Camp drivers on the model listed above.
+- Administrator access to install T1Login and manage fingerprints.
+- A Windows password for each account. A PIN alone is insufficient. Use a local
+  account if possible. [Microsoft account sign-in](docs/Details.md#microsoft-accounts)
+  remains unverified.
+
+## Good to know
+
+T1Login uses a custom Windows credential provider for sign-in and unlock. It
+doesn't enable Windows Hello in apps or on websites. You can still sign in with
+your password or PIN.
+
+**Use a unique Windows password.** T1Login stores an encrypted copy on the PC.
+An administrator can recover it, as can someone with physical access to an
+unencrypted disk. See [who can access your data](docs/Details.md#who-can-do-what).
+
+## Install
+
+1. Download `FingerprintSignIn-Setup` from the [0.3.1 release](https://github.com/MustafaSabur/T1Login/releases/tag/v0.3.1).
+   The installer is unsigned. Review the [Windows security settings](docs/Details.md#what-you-need)
+   if Windows blocks it.
+2. Run Setup, enroll a fingerprint and test it on the lock screen. Rest your finger
+   lightly on the sensor. Pressing the power button puts the Mac to sleep.
+
+**Using macOS on the same Mac?** Enroll your fingerprint separately in Windows.
+If T1Login reports an existing fingerprint during initial enrollment, try a
+[full shutdown](docs/Details.md#fingerprint-enrollment-and-macos) before changing any macOS settings.
+
+## Manage accounts and fingerprints
+
+Open **Fingerprint Sign-in** from the Start menu. T1Login supports up to three
+Windows accounts, two fingerprints per account and five in total. Hardware
+testing covers up to three fingerprints. Enroll each user before adding extra
+fingerprints.
+
+- **Add an account.** Choose **People > Add a person**. The user enrolls their
+  fingerprint and enters their own Windows password. At first sign-in, select
+  the account, then **Sign-in options > Fingerprint**.
+- **Add or replace a fingerprint.** Choose **Add a finger** for your account or
+  select another account under **People**. If both slots are full, use
+  **Remove a finger** first.
+- **Change a password.** After changing your Windows password, update it under
+  **People** by selecting the account and choosing **Change password**.
+- **Remove an account from T1Login.** Under **People**, select the account and
+  choose **Remove person**. This leaves the Windows account intact.
+
+## Uninstall
+
+Have all other users save their work and sign out. In **Windows Settings > Apps >
+Installed apps**, select **Fingerprint Sign-in for Boot Camp > Uninstall**.
+This removes T1Login's saved fingerprints and passwords. Complete the shutdown
+when prompted to restore Apple's Touch Bar controls.
+
+## Documentation
+
+- [Troubleshooting and recovery](docs/Recovery.md)
+- [How T1Login works](docs/Details.md)
+- [Hardware test results](docs/Details.md#measured)
+- [Build from source](docs/Details.md#build-it-yourself)
+
+[MIT license](LICENSE). Built on [T1Bridge](https://github.com/standardagents/t1bridge).
+T1Login is an independent project with no affiliation to Apple or Microsoft.

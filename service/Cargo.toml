@@ -1,0 +1,50 @@
+[package]
+name = "t1login"
+version = "0.3.1"
+edition = "2024"
+rust-version = "1.91"
+publish = false
+license = "MIT"
+autobins = false
+
+[workspace]
+resolver = "3"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "T1LoginService"
+path = "src/bin/service.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "FingerprintSignIn"
+path = "src/bin/app.rs"
+test = false
+bench = false
+
+[[bin]]
+name = "t1login"
+path = "src/bin/t1login.rs"
+test = false
+bench = false
+
+[dependencies]
+t1-windows = { path = "../engine" }
+windows-sys = { version = "=0.61.2", features = [
+ "Win32_Foundation", "Win32_Graphics_Dwm", "Win32_Graphics_Gdi", "Win32_Graphics_GdiPlus",
+ "Win32_NetworkManagement_NetManagement", "Win32_Security", "Win32_Security_Authorization",
+ "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_IO",
+ "Win32_System_LibraryLoader", "Win32_System_Pipes",
+ "Win32_System_Power", "Win32_System_Registry", "Win32_System_RemoteDesktop",
+ "Win32_System_Services", "Win32_System_Shutdown", "Win32_System_StationsAndDesktops",
+ "Win32_System_SystemInformation", "Win32_System_SystemServices",
+ "Win32_System_Threading", "Win32_UI_Accessibility", "Win32_UI_Controls", "Win32_UI_HiDpi",
+ "Win32_UI_Input", "Win32_UI_Input_Ime", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_WindowsAndMessaging"
+] }
+
+[profile.release]
+strip = "symbols"
+lto = "thin"

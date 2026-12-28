@@ -1,0 +1,2 @@
+# Keep every file exactly as it is. The build compares text in engine/t1bridge.
+* -text

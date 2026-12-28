@@ -1,0 +1,86 @@
+; Links three internal functions of Apple's T1 chip to Windows' own WinUSB driver,
+; so the T1Login service can talk to them. This package has no code of its own.
+;
+; It names nothing else of the T1. The camera, the Touch Bar and the T1 as a whole
+; keep the drivers they have.
+;
+; Not signed and not tested on a Mac yet. See README.md in this folder.
+
+[Version]
+Signature   = "$Windows NT$"
+Class       = USBDevice
+ClassGuid   = {88BAE032-5A81-49f0-BC3D-A4FF138216D6}
+Provider    = %Provider%
+CatalogFile = T1Login.cat
+DriverVer   = 12/24/2026,0.1.0.0
+PnpLockdown = 1
+
+[Manufacturer]
+%Maker% = T1, NTamd64.10.0...19041
+
+[T1.NTamd64.10.0...19041]
+%Control% = Control, USB\VID_05AC&PID_8600&MI_04
+%Data%    = Data,    USB\VID_05AC&PID_8600&MI_05
+%Sep%     = Sep,     USB\VID_05AC&PID_8600&MI_07
+
+; ---- Network link to the T1, control part ----
+[Control.NT]
+Include = winusb.inf
+Needs   = WINUSB.NT
+
+[Control.NT.HW]
+Include = winusb.inf
+Needs   = WINUSB.NT.HW
+AddReg  = Private, Control.Interface
+
+[Control.NT.Services]
+Include = winusb.inf
+Needs   = WINUSB.NT.Services
+
+[Control.Interface]
+HKR,,DeviceInterfaceGUIDs,0x10000,"{c2c3d9a3-4ab3-4f74-bd9c-eb21d3625e5d}"
+
+; ---- Network link to the T1, data part ----
+[Data.NT]
+Include = winusb.inf
+Needs   = WINUSB.NT
+
+[Data.NT.HW]
+Include = winusb.inf
+Needs   = WINUSB.NT.HW
+AddReg  = Private, Data.Interface
+
+[Data.NT.Services]
+Include = winusb.inf
+Needs   = WINUSB.NT.Services
+
+[Data.Interface]
+HKR,,DeviceInterfaceGUIDs,0x10000,"{5658d091-67d7-4e9f-9322-54d30584d098}"
+
+; ---- The T1's security chip ----
+[Sep.NT]
+Include = winusb.inf
+Needs   = WINUSB.NT
+
+[Sep.NT.HW]
+Include = winusb.inf
+Needs   = WINUSB.NT.HW
+AddReg  = Private, Sep.Interface
+
+[Sep.NT.Services]
+Include = winusb.inf
+Needs   = WINUSB.NT.Services
+
+[Sep.Interface]
+HKR,,DeviceInterfaceGUIDs,0x10000,"{e27dc965-f151-4170-9fcb-f7b1184f4155}"
+
+; Only SYSTEM and administrators may open these functions.
+[Private]
+HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GA;;;BA)"
+
+[Strings]
+Provider = "T1Login"
+Maker    = "T1Login"
+Control  = "Apple T1 link for Touch ID (control)"
+Data     = "Apple T1 link for Touch ID (data)"
+Sep      = "Apple T1 security chip link for Touch ID"
