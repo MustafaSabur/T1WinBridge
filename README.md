@@ -6,6 +6,11 @@ T1Login lets you sign in to Windows 11 and unlock your MacBook Pro with Touch ID
 It also provides [Touch Bar controls](docs/Details.md#touch-bar) for brightness,
 volume, media playback and function keys while the sensor is active.
 
+**17-second demo** · Unlocking Windows 11 with Touch ID and adjusting the
+volume on a 2016 MacBook Pro.
+
+https://github.com/user-attachments/assets/6a613275-da72-4e9e-9997-464bd6673ea2
+
 ## Compatible Macs
 
 | MacBook Pro with Touch Bar | Model identifier | Status |
