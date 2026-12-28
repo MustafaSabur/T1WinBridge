@@ -52,7 +52,7 @@ const HEADER: u32 = 0x5000_0000;
 const ABORT: u32 = 0x4000_0000;
 const POLL: Duration = Duration::from_millis(300);
 
-fn elevated() -> bool {
+pub(crate) fn elevated() -> bool {
     let mut raw = null_mut();
     // SAFETY: token is returned through a writable pointer, query rights only.
     if unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut raw) } == 0 || raw.is_null()
@@ -101,7 +101,7 @@ fn system_utility() -> Option<PathBuf> {
     (file.is_absolute() && file.is_file()).then_some(file)
 }
 
-fn current(original: &Bridge) -> Result<Bridge> {
+pub(crate) fn current(original: &Bridge) -> Result<Bridge> {
     let now = Bridge::find()?;
     if now.id != original.id || now.hub != original.hub || now.port != original.port {
         return Err("USB path changed".into());
@@ -113,15 +113,19 @@ fn healthy(home: Home, original: &Bridge) -> bool {
 }
 /// Is the T1 as it belongs while nobody uses the sensor?
 pub(crate) fn at_home(home: Home, t1: &Bridge) -> bool {
-    let complete = |children: Vec<Child>| match home {
-        Home::BootCamp => boot_children_ok(&children),
-        Home::Full => sensor_there(&children),
-    };
     Map::read(t1).is_ok_and(|map| map.active == home.mode())
-        && t1.children().is_ok_and(complete)
+        && t1
+            .children()
+            .is_ok_and(|children| children_ok(home, &children))
         && Key::hardware(t1.node, false)
             .and_then(|key| key.selection())
             .is_ok_and(|now| home.fits(now))
+}
+pub(crate) fn children_ok(home: Home, children: &[Child]) -> bool {
+    match home {
+        Home::BootCamp => boot_children_ok(children),
+        Home::Full => sensor_there(children),
+    }
 }
 /// Whether their drivers are right is asked later, see `binding::linked`. The Touch Bar's are
 /// put right on their own, see `bar::mend`.

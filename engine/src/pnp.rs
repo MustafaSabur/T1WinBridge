@@ -359,15 +359,14 @@ impl Bridge {
         Ok(children)
     }
 }
+pub(crate) const BOOT_DRIVERS: [(u8, &str); 3] = [(0, "usbvideo"), (2, "hidusb"), (3, "hidusb")];
 pub fn boot_children_ok(children: &[Child]) -> bool {
-    children.len() == 3
-        && [(0, "usbvideo"), (2, "hidusb"), (3, "hidusb")]
-            .iter()
-            .all(|(n, s)| {
-                children
-                    .iter()
-                    .any(|c| c.number == *n && c.service.eq_ignore_ascii_case(s) && c.error == 0)
-            })
+    children.len() == BOOT_DRIVERS.len()
+        && BOOT_DRIVERS.iter().all(|(n, s)| {
+            children
+                .iter()
+                .any(|c| c.number == *n && c.service.eq_ignore_ascii_case(s) && c.error == 0)
+        })
 }
 #[cfg(test)]
 mod tests {

@@ -7,6 +7,7 @@ pub mod app;
 pub mod bar;
 pub mod check;
 pub mod copies;
+pub mod diagnose;
 pub mod enroll;
 pub mod guard;
 pub mod host;

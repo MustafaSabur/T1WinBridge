@@ -34,6 +34,7 @@ const HELP: &str = "\
 t1login - built-in Touch ID for a MacBook Pro with a T1 chip
 
   t1login status                     show what the service is doing
+  t1login diagnose                   show a read-only report for troubleshooting
   t1login results                    show the log
   t1login people                     list everyone with a saved finger
   t1login enroll [account]           save a finger. Up to two each, five in all
@@ -317,6 +318,10 @@ fn main() -> ExitCode {
     let trigger = |word: &str| Trigger::ALL.into_iter().find(|t| t.word() == word);
     let result = match args.as_slice() {
         ["status"] => status(),
+        ["diagnose"] => {
+            say(&t1login::diagnose::report());
+            Ok(())
+        }
         ["results"] => show(Command::Results),
         ["cancel"] => show(Command::Cancel),
         ["people"] => people(),

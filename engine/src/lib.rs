@@ -8,6 +8,7 @@ mod bootcamp;
 mod cycle;
 pub mod descriptor;
 mod device_key;
+pub mod diagnose;
 pub mod direct;
 pub mod factory;
 pub mod home;

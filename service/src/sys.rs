@@ -190,13 +190,26 @@ pub fn last_linking() -> Option<String> {
     read_text(LINKING)
 }
 pub(crate) fn read_text(name: PCWSTR) -> Option<String> {
+    read_text_at(SETTINGS, name)
+}
+pub(crate) fn windows_build() -> Option<String> {
+    const VERSION: PCWSTR = w!("SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion");
+    let build = read_text_at(VERSION, w!("CurrentBuildNumber"))?
+        .parse::<u32>()
+        .ok()?;
+    Some(match read(VERSION, w!("UBR")) {
+        Ok(Some(revision)) => format!("{build}.{revision}"),
+        _ => build.to_string(),
+    })
+}
+fn read_text_at(path: PCWSTR, name: PCWSTR) -> Option<String> {
     let mut text = vec![0u16; 8192];
     let mut size = size_of_val(text.as_slice()) as u32;
     // SAFETY: fixed names, and a buffer with its size in bytes. Windows ends the text.
     let rc = unsafe {
         RegGetValueW(
             HKEY_LOCAL_MACHINE,
-            SETTINGS,
+            path,
             name,
             RRF_RT_REG_SZ,
             null_mut(),

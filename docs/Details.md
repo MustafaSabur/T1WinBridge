@@ -541,6 +541,7 @@ The app does what you need. By hand, in an administrator terminal in
 | Command | What it does |
 | --- | --- |
 | `.\t1login status` | Shows what the service is doing |
+| `.\t1login diagnose` | Prints a read-only report of the T1's USB configuration, drivers and last result codes |
 | `.\t1login results` | Shows the log, with how long each part took |
 | `.\t1login people` | Shows who has a finger and a password here |
 | `.\t1login enroll [account]` | Saves the first or the second finger of this person. Ctrl+C stops it |
@@ -601,9 +602,24 @@ whether it works or fails. Tell us how far you got and whether enrollment, unloc
 signing in after a restart and the Touch Bar worked. You can find your model identifier
 under **System Model** in Windows System Information (`msinfo32`).
 
-Include the model, the Windows version, and what `t1login status` and `t1login results` show.
-The log has the date and time of each sign-in, but no names. Leave out what you do not want
-to show. Never share your password, your backup, or any `T1Login` folder in `C:\ProgramData`.
+After an error, close the enrollment window and run this in an administrator PowerShell
+from the folder containing the diagnostic build of `t1login.exe`. The installer for
+v0.3.2 and earlier does not include this command.
+
+```powershell
+.\t1login.exe diagnose
+```
+
+The report compares the current USB configuration, interfaces and driver settings with
+what T1Login expects when idle. For example, `0x40000005` means an idle check failed
+before switching USB modes. The current checks may pass if the problem has cleared.
+The command does not switch modes, test a finger, change drivers or upload anything.
+
+Review the output and paste just the report into the issue. It includes the Mac model
+and Windows build but leaves out device instance paths, account names and sign-in times.
+If you only have the older installer, include your model, Windows build and the exact
+error instead. Never share your password, your backup or any `T1Login` folder in
+`C:\ProgramData`.
 
 The T1 protocol comes from [T1Bridge](https://github.com/standardagents/t1bridge). This
 project would not exist without it. How to draw on the Touch Bar was learned from Linux's

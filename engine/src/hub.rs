@@ -87,10 +87,14 @@ impl Hub {
             || i[4..6] != [18, 1]
             || i[12..16] != [0xac, 5, 0, 0x86]
             || i[31..35] != [1, 0, 0, 0]
-            || i[21] != 3
-            || !(1..=3).contains(&i[22])
         {
-            return Err("T1 identity, configuration count, or connection state changed".into());
+            return Err("T1 identity or connection state changed".into());
+        }
+        if i[21] != 3 || !(1..=3).contains(&i[22]) {
+            return Err(format!(
+                "expected 3 configurations and active mode 1-3, found {} and {}",
+                i[21], i[22]
+            ));
         }
         Ok((i[21], i[22]))
     }
@@ -112,11 +116,19 @@ impl Hub {
 }
 impl Map {
     pub fn read(t1: &Bridge) -> Result<Self> {
+        Self::inspect(t1, |_, _| {})
+    }
+    /// Diagnostics can describe an unfamiliar layout without accepting it for use.
+    pub(crate) fn inspect(
+        t1: &Bridge,
+        describe: impl FnOnce(u8, &[Configuration]),
+    ) -> Result<Self> {
         let hub = Hub::open(t1)?;
         let (count, active) = hub.identity()?;
         let configs = (0..count)
             .map(|n| hub.config(n))
             .collect::<Result<Vec<_>>>()?;
+        describe(active, &configs);
         let expected = descriptor::select(&configs)?;
         if expected.index != 1
             || expected.value != 2
