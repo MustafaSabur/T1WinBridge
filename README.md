@@ -9,7 +9,7 @@ still provides brightness, volume, media and function keys while Touch ID is act
 **17-second demo** · Unlocking Windows 11 with Touch ID and adjusting the
 volume on a 2016 MacBook Pro.
 
-https://github.com/user-attachments/assets/6a613275-da72-4e9e-9997-464bd6673ea2
+https://github.com/user-attachments/assets/7a405611-16be-48bf-978a-06885243eea9
 
 ## Compatible Macs
 
