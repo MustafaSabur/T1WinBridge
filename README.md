@@ -40,7 +40,7 @@ unencrypted disk. See [who can access your data](docs/Details.md#who-can-do-what
 
 ## Install
 
-1. Download `FingerprintSignIn-Setup` from the [0.3.2 release](https://github.com/MustafaSabur/T1Login/releases/tag/v0.3.2).
+1. Download `FingerprintSignIn-Setup` from the [latest release](https://github.com/MustafaSabur/T1Login/releases/latest).
    The installer is unsigned. Review the [Windows security settings](docs/Details.md#what-you-need)
    if Windows blocks it.
 2. Run Setup, enroll a fingerprint and test it on the lock screen. Rest your finger
