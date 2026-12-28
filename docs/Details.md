@@ -33,7 +33,9 @@ Windows 11. See [measurements](#measured) for the test conditions and
 
 ### What you need
 
-- A 15-inch 2016 MacBook Pro with Touch Bar (`MacBookPro13,3`).
+- A [2016 or 2017 MacBook Pro with a T1 and Touch Bar](../README.md#compatible-macs).
+  Only `MacBookPro13,3` has been tested on Windows. Macs without a Touch Bar and
+  Macs with a T2 or Apple silicon are not supported.
 - Windows 11, 64-bit, installed with Boot Camp and Apple's drivers.
 - Administrator access for installation and fingerprint management. Other users
   can use standard Windows accounts.
@@ -481,8 +483,10 @@ They are ordinary wizards made with [Inno Setup](https://jrsoftware.org/isinfo.p
 copies the files, makes the entry in Windows Settings > Apps, and removes both again. For
 everything else they run `t1login setup`, so that part is tested like the rest.
 
-1. **Before the first page**: is this a Mac it was tested on, and is Windows' recovery menu
-   on? Setup stops otherwise, because that menu is the way into Safe Mode.
+1. **Before the first page**, Setup checks for a known T1 Mac and an enabled Windows
+   recovery menu, the way into Safe Mode. On an untested T1 Mac it shows the model
+   identifier and asks whether to continue. The default is **No**. Silent installation
+   stops on these Macs. The same checks apply to updates.
 2. **Before copying**: Apple's T1 files are copied to `C:\ProgramData\T1Login.Backup` and
    compared with the originals. No command changes these files, but one of them, `FDRData`,
    is made for this one Mac and cannot be downloaded. An older version of the service stops.
@@ -592,8 +596,10 @@ To look at the app without a T1 and without changing anything, run
 
 ## Reports from other Macs
 
-Version 0.3.1 supports only `MacBookPro13,3`. To request another T1 model,
-[open an issue](https://github.com/MustafaSabur/T1Login/issues/new).
+If you try an experimental model, please [open an issue](https://github.com/MustafaSabur/T1Login/issues/new)
+whether it works or fails. Tell us how far you got and whether enrollment, unlocking,
+signing in after a restart and the Touch Bar worked. You can find your model identifier
+under **System Model** in Windows System Information (`msinfo32`).
 
 Include the model, the Windows version, and what `t1login status` and `t1login results` show.
 The log has the date and time of each sign-in, but no names. Leave out what you do not want

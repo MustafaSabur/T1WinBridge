@@ -59,11 +59,26 @@ fn bios(name: &str) -> Result<String> {
 pub fn model() -> Result<String> {
     bios("SystemProductName")
 }
-pub fn require_model() -> Result<()> {
-    if bios("SystemManufacturer")? != "Apple Inc." || model()? != "MacBookPro13,3" {
-        return Err("this build is limited to the tested MacBookPro13,3".into());
+#[derive(Debug, PartialEq, Eq)]
+pub enum T1Model {
+    Tested,
+    Experimental(String),
+}
+
+fn classify(manufacturer: &str, model: String) -> Result<T1Model> {
+    match (manufacturer, model.as_str()) {
+        ("Apple Inc.", "MacBookPro13,3") => Ok(T1Model::Tested),
+        ("Apple Inc.", "MacBookPro13,2" | "MacBookPro14,2" | "MacBookPro14,3") => {
+            Ok(T1Model::Experimental(model))
+        }
+        _ => Err(format!(
+            "This program needs a 2016 or 2017 MacBook Pro with a Touch Bar and an Apple T1 chip. \
+             This computer ({model}) is not supported."
+        )),
     }
-    Ok(())
+}
+pub fn require_model() -> Result<T1Model> {
+    classify(&bios("SystemManufacturer")?, model()?)
 }
 pub fn devices() -> Result<Vec<String>> {
     device_list(CM_GETIDLIST_FILTER_PRESENT | CM_GETIDLIST_FILTER_ENUMERATOR)
@@ -357,6 +372,26 @@ pub fn boot_children_ok(children: &[Child]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_known_apple_t1_models_can_proceed() {
+        let apple = |model: &str| classify("Apple Inc.", model.into());
+        assert_eq!(apple("MacBookPro13,3"), Ok(T1Model::Tested));
+        for id in ["MacBookPro13,2", "MacBookPro14,2", "MacBookPro14,3"] {
+            assert_eq!(apple(id), Ok(T1Model::Experimental(id.into())));
+        }
+        for id in [
+            "MacBookPro13,1",
+            "MacBookPro14,1",
+            "MacBookPro15,1",
+            "MacBookPro14,30",
+            "",
+        ] {
+            assert!(apple(id).is_err());
+        }
+        assert!(classify("Other", "MacBookPro13,3".into()).is_err());
+        assert!(classify("Other", "MacBookPro14,3".into()).is_err());
+    }
+
     #[test]
     fn a_service_name_is_read_exactly() {
         let bytes = |s: &str| -> Vec<u8> { wide(s).iter().flat_map(|u| u.to_le_bytes()).collect() };

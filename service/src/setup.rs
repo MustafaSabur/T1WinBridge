@@ -38,16 +38,20 @@ fn data(name: &str) -> Done<PathBuf> {
         .join(name))
 }
 
-/// Refuse a Mac on which nobody has tried this, before anything changes.
-pub fn check_model() -> Done {
-    if pnp::require_model().is_ok() {
-        return Ok(());
+/// Setup asks for confirmation only after both checks have passed.
+pub fn check(warn: Say) -> Done {
+    let model = pnp::require_model()?;
+    check_recovery_menu()?;
+    if let pnp::T1Model::Experimental(id) = model {
+        warn(&format!(
+            "Fingerprint Sign-in has not been tested on this Mac ({id}). Only the 15-inch \
+             MacBook Pro from 2016 (MacBookPro13,3) has been tested.\n\n\
+             Touch ID or the Touch Bar may stop working, and you may need Safe Mode to \
+             remove the program. Before continuing, make sure you know your Windows \
+             password and have the recovery guide on another device."
+        ));
     }
-    let model = pnp::model().unwrap_or("an unknown computer".into());
-    Err(format!(
-        "This program has only been tested on the 15 inch MacBook Pro from 2016 \
-         (MacBookPro13,3). This is {model}, so Setup stops here. Nothing was changed."
-    ))
+    Ok(())
 }
 /// The path of the recovery system is printed in every language, but only while the
 /// menu is on.
@@ -109,8 +113,10 @@ fn keep_copy() -> Done {
 }
 /// Everything before the files are copied. An older version stops here, because its
 /// files are replaced next.
-pub fn prepare() -> Done {
-    check_model()?;
+pub fn prepare(confirmed: bool) -> Done {
+    if matches!(pnp::require_model()?, pnp::T1Model::Experimental(_)) && !confirmed {
+        return Err("Open Setup and confirm that you want to test on this Mac.".into());
+    }
     check_recovery_menu()?;
     keep_copy()?;
     match Service::open()? {

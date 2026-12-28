@@ -119,7 +119,7 @@ Filename: "{app}\FingerprintSignIn.exe"; Description: "Open Fingerprint Sign-in 
 
 [Code]
 var
-  Prepared, Done: Boolean;
+  Prepared, Done, Experimental: Boolean;
   Problem: String;
 
 { Run one step of "t1login setup". Words is what it had to say on its error output. }
@@ -144,20 +144,33 @@ begin
   Log(What + ': ' + Words);
 end;
 
-{ On the wrong Mac, stop before the first page. }
+{ A successful check with a warning means a known but untested T1 Mac. }
 function InitializeSetup: Boolean;
 var
   Words: String;
 begin
   ExtractTemporaryFile('t1login.exe');
   Result := Step(ExpandConstant('{tmp}'), 'check', Words);
-  if not Result then
+  if not Result then begin
     SuppressibleMsgBox(Words, mbCriticalError, MB_OK, IDOK);
+    Exit;
+  end;
+  if Words <> '' then begin
+    Result := False;
+    if WizardSilent then begin
+      Log('An untested Mac needs interactive confirmation.');
+      Exit;
+    end;
+    Experimental := SuppressibleMsgBox(Words + #13#10#13#10 +
+      'Continue with experimental setup on this Mac?', mbConfirmation,
+      MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES;
+    Result := Experimental;
+  end;
 end;
 
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
-  Words: String;
+  Words, Command: String;
 begin
 #ifndef Test
   { /DIR=... could choose another one. Uninstall deletes all files in it. }
@@ -170,7 +183,10 @@ begin
   WizardForm.PreparingLabel.Caption := 'This takes less than a minute.';
   WizardForm.PreparingLabel.Visible := True;
   WizardForm.PreparingLabel.Update;
-  if not Step(ExpandConstant('{tmp}'), 'prepare', Words) then
+  Command := 'prepare';
+  if Experimental then
+    Command := Command + ' --experimental';
+  if not Step(ExpandConstant('{tmp}'), Command, Words) then
     Result := Words;
 end;
 

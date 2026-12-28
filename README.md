@@ -8,12 +8,21 @@ volume, media playback and function keys while the sensor is active.
 
 ## Compatible Macs
 
-Version 0.3.1 requires a 15-inch 2016 MacBook Pro with Touch Bar (`MacBookPro13,3`).
-Keep the [recovery guide](docs/Recovery.md) on another device before installing.
+| MacBook Pro with Touch Bar | Model identifier | Status |
+| --- | --- | --- |
+| 15-inch, 2016 | `MacBookPro13,3` | Tested |
+| 13-inch, 2016 | `MacBookPro13,2` | Experimental |
+| 13-inch, 2017 | `MacBookPro14,2` | Experimental |
+| 15-inch, 2017 | `MacBookPro14,3` | Experimental |
+
+On experimental models, Setup asks for confirmation before continuing.
+Touch ID or the Touch Bar may stop working. Keep the [recovery guide](docs/Recovery.md)
+on another device and make sure you know your Windows password.
+[Report a test result](docs/Details.md#reports-from-other-macs) to help verify compatibility.
 
 ## Requirements
 
-- Windows 11 (64-bit) with Apple's Boot Camp drivers on the model listed above.
+- Windows 11 (64-bit) with Apple's Boot Camp drivers on a Mac listed above.
 - Administrator access to install T1Login and manage fingerprints.
 - A Windows password for each account. A PIN alone is insufficient. Use a local
   account if possible. [Microsoft account sign-in](docs/Details.md#microsoft-accounts)
@@ -31,7 +40,7 @@ unencrypted disk. See [who can access your data](docs/Details.md#who-can-do-what
 
 ## Install
 
-1. Download `FingerprintSignIn-Setup` from the [0.3.1 release](https://github.com/MustafaSabur/T1Login/releases/tag/v0.3.1).
+1. Download `FingerprintSignIn-Setup` from the [0.3.2 release](https://github.com/MustafaSabur/T1Login/releases/tag/v0.3.2).
    The installer is unsigned. Review the [Windows security settings](docs/Details.md#what-you-need)
    if Windows blocks it.
 2. Run Setup, enroll a fingerprint and test it on the lock screen. Rest your finger

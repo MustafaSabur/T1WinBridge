@@ -145,7 +145,7 @@ version = "0.0.0"
 
 [[package]]
 name = "t1login"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "t1-windows",
  "windows-sys",

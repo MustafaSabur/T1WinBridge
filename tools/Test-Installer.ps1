@@ -19,6 +19,10 @@ static class Tool {
     static int Main(string[] a) {
         string at = Environment.GetEnvironmentVariable("T1LOGIN_SIM");
         File.AppendAllText(Path.Combine(at, "calls"), a[1] + " ");
+        if (a[1] == "check" && File.Exists(Path.Combine(at, "experimental"))) {
+            Console.Error.WriteLine("This model is untested.");
+            return 0;
+        }
         Console.WriteLine("This is not shown.");
         if (!File.Exists(Path.Combine(at, "fail-" + a[1]))) return 0;
         Console.Error.WriteLine("simulated failure");
@@ -63,6 +67,9 @@ try {
     $remove = "$app\Uninstall Fingerprint Sign-in.exe"
     Set-Program 'first'
     Assert-Run $setup 'check' '1: check' 'the wrong Mac'
+    New-Item -ItemType File "$folder\experimental" | Out-Null
+    Assert-Run $setup '' '1: check' 'silent setup on an untested T1 Mac'
+    Remove-Item "$folder\experimental"
     Assert-Run $setup 'prepare' '7: check prepare' 'no copy of the T1 files'
     Assert (-not (Test-Path $app)) 'a stopped Setup left files'
     Assert-Run $setup '' '0: check prepare install' 'a new installation'
