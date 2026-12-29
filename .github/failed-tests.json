@@ -1,0 +1,12 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "cargo-test",
+      "pattern": [{ "regexp": "^(test .+ \\.\\.\\. FAILED)$", "message": 1 }]
+    },
+    {
+      "owner": "t1winbridge-test",
+      "pattern": [{ "regexp": "^(FAIL\\s.+)$", "message": 1 }]
+    }
+  ]
+}
