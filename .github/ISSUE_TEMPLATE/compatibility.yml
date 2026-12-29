@@ -1,0 +1,108 @@
+name: Compatibility report
+description: Share how T1WinBridge works on your Mac, including tests that passed.
+title: "Compatibility: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Partial results are useful. Leave anything you didn't try as **Not tested**.
+
+        **This report is public.** Leave out passwords, account names, personal paths, backup files and fingerprint data.
+  - type: dropdown
+    id: model
+    attributes:
+      label: Mac model identifier
+      description: Open `msinfo32` in Windows and look for **System Model**.
+      options:
+        - MacBookPro13,2 (13-inch, 2016)
+        - MacBookPro13,3 (15-inch, 2016)
+        - MacBookPro14,2 (13-inch, 2017)
+        - MacBookPro14,3 (15-inch, 2017)
+        - Other or unknown (explain in the notes)
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows build
+      description: Run `winver` and copy the version and OS build.
+      placeholder: Windows 11 25H2, build 26200.1234
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: T1WinBridge version
+      description: >-
+        Check **Windows Settings > Apps > Installed apps**. For a source build, enter
+        "source" and the commit. If you can't tell, enter "unknown".
+      placeholder: 0.4.0, source at 29f55ab, or unknown
+    validations:
+      required: true
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Installation
+      options: [Not tested, Worked, Failed]
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: enrollment
+    attributes:
+      label: Fingerprint enrollment
+      options: [Not tested, Worked, Failed]
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: unlock
+    attributes:
+      label: Unlock with Touch ID
+      options: [Not tested, Worked, Failed]
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: restart
+    attributes:
+      label: Sign-in with Touch ID after a restart
+      options: [Not tested, Worked, Failed]
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: sleep
+    attributes:
+      label: Touch ID and Touch Bar after sleep and wake
+      options: [Not tested, Worked, Failed]
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: touch-bar
+    attributes:
+      label: Touch Bar controls
+      description: Brightness, volume, media and function keys.
+      options: [Not tested, Worked, Failed]
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: uninstall
+    attributes:
+      label: Uninstall
+      description: >-
+        Only if you already uninstalled it. After a full shutdown, Apple's Touch Bar controls
+        should return. Uninstalling removes saved fingerprints and passwords.
+      options: [Not tested, Worked, Failed]
+      default: 0
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: >-
+        For anything that failed, describe what happened and include the exact error code.
+        If you also filed a bug report, link it here.

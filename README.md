@@ -22,7 +22,8 @@ https://github.com/user-attachments/assets/7a405611-16be-48bf-978a-06885243eea9
 
 On experimental models, Setup asks for confirmation before continuing.
 Touch ID or the Touch Bar may stop working. Make sure you know your Windows password.
-[Report a test result](docs/Details.md#reports-from-other-macs) to help verify compatibility.
+[Report a test result](https://github.com/MustafaSabur/T1WinBridge/issues/new?template=compatibility.yml)
+to help verify compatibility. See the [testing guide](docs/Details.md#reports-from-other-macs).
 
 ## Requirements
 
@@ -87,21 +88,28 @@ fingerprints.
 If enrollment fails with `0x40000005` or Touch ID stops working, you can check
 the T1's USB configuration and drivers without reinstalling T1WinBridge.
 
-1. Download [T1Login-Diagnostics.zip](https://github.com/MustafaSabur/T1WinBridge/releases/download/v0.3.2/T1Login-Diagnostics.zip)
-   and extract it to a new folder. The v0.3.2 installer doesn't include this command.
-2. Close the enrollment window. Open PowerShell as administrator, change to the
-   extracted folder and run the following command.
+Close the enrollment window, open PowerShell as administrator and follow the steps
+for your version.
+
+**v0.4.0** includes the command. Run:
+
+```powershell
+& "C:\Program Files\T1WinBridge\t1winbridge.exe" diagnose
+```
+
+This also works for an installed build from source.
+
+**v0.3.2** needs a separate download. Extract
+[T1Login-Diagnostics.zip](https://github.com/MustafaSabur/T1WinBridge/releases/download/v0.3.2/T1Login-Diagnostics.zip)
+to a new folder, change to that folder in PowerShell and run:
 
 ```powershell
 .\t1login.exe diagnose
 ```
 
-For a build from source, run `.\t1winbridge.exe diagnose` from the installation
-folder instead.
-
-The command is read-only and sends nothing online. Review the report, then
-[open a GitHub issue](https://github.com/MustafaSabur/T1WinBridge/issues/new) with
-the output and what went wrong. Leave out the PowerShell prompt and folder path.
+The command is read-only and sends nothing online. Review the output, then
+[file a bug report](https://github.com/MustafaSabur/T1WinBridge/issues/new?template=bug.yml)
+with the output and what went wrong. Leave out the PowerShell prompt and folder path.
 
 ## Uninstall
 
