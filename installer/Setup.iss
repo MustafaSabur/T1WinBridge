@@ -144,21 +144,48 @@ begin
   Log(What + ': ' + Words);
 end;
 
+{ Both services would control the same T1 and sign-in tile. }
+function OldInstalled: Boolean;
+begin
+#ifdef Test
+  Result := GetEnv('T1WINBRIDGE_SIM_LEGACY') = 'installed';
+#else
+  Result := RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\T1Login') or
+    RegKeyExists(HKLM, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\T1Login_is1');
+#endif
+end;
+
+{ The old uninstaller keeps these only if it could not undo a change to the T1. This version has
+  its own names for them, so it would neither see that change nor undo it. }
+function OldUnfinished: Boolean;
+begin
+#ifdef Test
+  Result := GetEnv('T1WINBRIDGE_SIM_LEGACY') = 'unfinished';
+#else
+  Result := RegValueExists(HKLM, 'Software\T1Login', 'Unfinished') or
+    RegValueExists(HKLM, 'Software\T1Login', 'TouchBar') or
+    FileExists(ExpandConstant('{commonappdata}\T1Login.Private\switch.bin'));
+#endif
+end;
+
 { A successful check with a warning means a known but untested T1 Mac. }
 function InitializeSetup: Boolean;
 var
   Words: String;
 begin
   Result := False;
-#ifdef Test
-  if GetEnv('T1WINBRIDGE_SIM_LEGACY') = '1' then begin
-#else
-  { Both services would control the same T1 and sign-in tile. }
-  if RegKeyExists(HKLM, 'SYSTEM\CurrentControlSet\Services\T1Login') or
-     RegKeyExists(HKLM, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\T1Login_is1') then begin
-#endif
+  if OldInstalled then begin
     SuppressibleMsgBox('Uninstall Fingerprint Sign-in for Boot Camp in Windows Settings > Apps, ' +
       'then shut down fully before installing T1WinBridge. You will need to enroll again.',
+      mbCriticalError, MB_OK, IDOK);
+    Exit;
+  end;
+  if OldUnfinished then begin
+    SuppressibleMsgBox('Fingerprint Sign-in for Boot Camp was removed, but one of its changes to ' +
+      'the T1 is not undone yet. Only that program can do it.' + #13#10#13#10 +
+      'If T1WinBridge is installed already, uninstall it first. ' +
+      'Run the old Setup once more (version 0.3.2), uninstall it in Windows Settings > Apps, and shut ' +
+      'down fully. Then open this Setup again. Nothing was changed.',
       mbCriticalError, MB_OK, IDOK);
     Exit;
   end;

@@ -96,7 +96,9 @@ shutdown /s /t 0
 If the Mac does not shut down, another person can still be signed in.
 
 Does that not help either? Then a part of the change was left behind. Run Setup once more
-and remove the program again.
+and remove the program again. Was it **Fingerprint Sign-in for Boot Camp**? Then use
+[its own Setup](https://github.com/MustafaSabur/T1WinBridge/releases/tag/v0.3.2), because
+T1WinBridge cannot undo a change that the old version made.
 
 **In Safe Mode** the Touch Bar has no keys while this program is installed, not even esc.
 All other keys work.

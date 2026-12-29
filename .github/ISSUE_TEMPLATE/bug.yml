@@ -76,6 +76,6 @@ body:
       label: Diagnostic output (optional)
       description: >-
         If you can, run diagnostics before restarting. Follow the
-        [instructions for v0.4.0 and v0.3.2](https://github.com/MustafaSabur/T1WinBridge/blob/main/README.md#troubleshooting).
+        [instructions for your version](https://github.com/MustafaSabur/T1WinBridge/blob/main/README.md#troubleshooting).
         Review the output and paste only the report, without the PowerShell prompt or folder path.
       render: text

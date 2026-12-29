@@ -91,7 +91,7 @@ the T1's USB configuration and drivers without reinstalling T1WinBridge.
 Close the enrollment window, open PowerShell as administrator and follow the steps
 for your version.
 
-**v0.4.0** includes the command. Run:
+**v0.4.0 and later** include the command. Run:
 
 ```powershell
 & "C:\Program Files\T1WinBridge\t1winbridge.exe" diagnose

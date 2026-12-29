@@ -486,7 +486,8 @@ copies the files, makes the entry in Windows Settings > Apps, and removes both a
 everything else they run `t1winbridge setup`, so that part is tested like the rest.
 
 1. **Before the first page**, Setup stops if it finds the old Boot Camp fingerprint
-   app or its service. It then checks for a known T1 Mac and an enabled Windows
+   app, its service, or a change to the T1 that its uninstaller could not undo. Only the
+   old version can undo that. It then checks for a known T1 Mac and an enabled Windows
    recovery menu, the way into Safe Mode. On an untested T1 Mac it shows the model
    identifier and asks whether to continue. The default is **No**. Silent installation
    stops on these Macs. The same checks apply to updates.
