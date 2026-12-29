@@ -405,6 +405,8 @@ small to estimate long-term reliability.
 | Additional fingerprint, 0.3.1 | Enrolled and verified on the first attempt |
 | Multi-account enrollment, 0.3.1 | Enrollment canceled correctly on sleep and succeeded on retry |
 | Replacing 0.3.1 after a full shutdown, 0.4.1 | Installed. A local and a work account each enrolled a finger |
+| Unregistered finger, 0.4.1 | Refused. Password and PIN still worked |
+| Unlock and Touch Bar after a short sleep, 0.4.1 | Worked, with the brightness, volume, media and function keys |
 | Switching between those two accounts, 0.4.1 | Signed in by finger, 10 switches in a row |
 | Sign in to the local account after a restart and after a full shutdown, 0.4.1 | Signed in |
 | The same with the work account, 0.4.1 | Did not work, see [Microsoft accounts](#microsoft-accounts) |
