@@ -600,10 +600,12 @@ To look at the app without a T1 and without changing anything, run
 
 ## Reports from other Macs
 
-If you try an experimental model, please [open an issue](https://github.com/MustafaSabur/T1WinBridge/issues/new)
-whether it works or fails. Tell us how far you got and whether enrollment, unlocking,
-signing in after a restart and the Touch Bar worked. You can find your model identifier
-under **System Model** in Windows System Information (`msinfo32`).
+If you try an experimental model, please file a
+[compatibility report](https://github.com/MustafaSabur/T1WinBridge/issues/new?template=compatibility.yml)
+whether it works or fails. Mark any steps you skipped as **Not tested**. To have a specific
+failure investigated, file a [bug report](https://github.com/MustafaSabur/T1WinBridge/issues/new?template=bug.yml).
+You can find your model identifier under **System Model** in Windows System Information
+(`msinfo32`).
 
 After an error, close the enrollment window and run this in an administrator PowerShell
 from `C:\Program Files\T1WinBridge`. For v0.3.2, use the
@@ -618,11 +620,11 @@ what T1WinBridge expects when idle. For example, `0x40000005` means an idle chec
 before switching USB modes. The current checks may pass if the problem has cleared.
 The command does not switch modes, test a finger, change drivers or upload anything.
 
-Review the output and paste just the report into the issue. It includes the Mac model
+Review the output and paste just the report into the bug report. It includes the Mac model
 and Windows build but leaves out device instance paths, account names and sign-in times.
 If you only have the older installer, include your model, Windows build and the exact
-error instead. Never share your password, your backup or any `T1WinBridge` folder in
-`C:\ProgramData`.
+error instead. Never share passwords, account names, personal paths, fingerprint data, your
+backup or any `T1WinBridge` folder in `C:\ProgramData`.
 
 The T1 protocol comes from [T1Bridge](https://github.com/standardagents/t1bridge). This
 project would not exist without it. How to draw on the Touch Bar was learned from Linux's

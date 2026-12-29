@@ -1,0 +1,81 @@
+name: Bug report
+description: Report a problem with setup, Touch ID, the Touch Bar or the app.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Can't sign in? Start with the [recovery guide](https://github.com/MustafaSabur/T1WinBridge/blob/main/docs/Recovery.md).
+
+        **This report is public.** Leave out passwords, account names, personal paths, backup files and fingerprint data.
+  - type: dropdown
+    id: model
+    attributes:
+      label: Mac model identifier
+      description: Open `msinfo32` in Windows and look for **System Model**.
+      options:
+        - MacBookPro13,2 (13-inch, 2016)
+        - MacBookPro13,3 (15-inch, 2016)
+        - MacBookPro14,2 (13-inch, 2017)
+        - MacBookPro14,3 (15-inch, 2017)
+        - Other or unknown (explain below)
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows build
+      description: Run `winver` and copy the version and OS build.
+      placeholder: Windows 11 25H2, build 26200.1234
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: T1WinBridge version
+      description: >-
+        Check **Windows Settings > Apps > Installed apps**. For a source build, enter
+        "source" and the commit. If you can't tell, enter "unknown".
+      placeholder: 0.4.0, source at 29f55ab, or unknown
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open T1WinBridge
+        2. Choose Add a finger
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include whether it happens every time.
+    validations:
+      required: true
+  - type: input
+    id: error
+    attributes:
+      label: Exact error code
+      description: Enter "none" if no code appeared.
+      placeholder: "0x40000005"
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic output (optional)
+      description: >-
+        If you can, run diagnostics before restarting. Follow the
+        [instructions for v0.4.0 and v0.3.2](https://github.com/MustafaSabur/T1WinBridge/blob/main/README.md#troubleshooting).
+        Review the output and paste only the report, without the PowerShell prompt or folder path.
+      render: text
