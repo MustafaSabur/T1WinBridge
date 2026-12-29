@@ -21,6 +21,9 @@ ask for it.
   sensor again.
 - **It asks for your password.** Sign in once with your password or PIN. After five wrong
   touches in a row, Touch ID stops for everybody until one of you did that.
+- **You use a work or school account.** In testing, Touch ID did not sign in to a work
+  account after a restart or shutdown. Use your password or PIN first. After that, Touch ID
+  can unlock it. You do not have to enroll again or reinstall.
 - **You have a new Windows password.** An administrator opens **T1WinBridge**,
   chooses **People**, opens your name and chooses **Change password**. You type the new one.
 - **Fingerprint recognition is unreliable.** In **People**, select your account

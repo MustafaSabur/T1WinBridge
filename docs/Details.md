@@ -1,8 +1,8 @@
 # T1WinBridge in detail
 
-This guide covers builds from the current source. For v0.3.2, see the
-[release documentation](https://github.com/MustafaSabur/T1WinBridge/blob/v0.3.2/docs/Details.md).
-Uninstall the old version and shut down fully before installing T1WinBridge.
+This guide covers v0.4.1 and later. For v0.3.2 and earlier, see the
+[v0.3.2 documentation](https://github.com/MustafaSabur/T1WinBridge/blob/v0.3.2/docs/Details.md).
+Uninstall that version and shut down fully before installing a newer one.
 You will need to enroll again.
 
 - [What works](#what-works)
@@ -26,7 +26,7 @@ Windows 11. See [measurements](#measured) for the test conditions and
 | Feature | Result |
 | --- | --- |
 | Unlock | 31 successful unlocks in 31 attempts with an enrolled fingerprint |
-| Sign-in | Verified after sign-out, restart, standard shutdown and full shutdown |
+| Sign-in | Verified after sign-out, restart, standard shutdown and full shutdown. A work account could not sign in by finger after a restart or full shutdown, see [Microsoft accounts](#microsoft-accounts) |
 | Sensor readiness | About 2 seconds after locking Windows and 10 seconds after service startup on a cold boot |
 | Unrecognized fingerprint | Access denied. Five consecutive failures require a password or PIN |
 | Enrollment | Three fingerprints enrolled across two accounts |
@@ -483,6 +483,8 @@ The following scenarios need further hardware testing.
   after a full shutdown.
 - The current uninstaller in normal and Safe Mode, including shutdown with
   multiple active sessions.
+- Updating from 0.4.0, and Setup's stop when the old version is still installed. That
+  check found 0.3.1 when run on its own, but was not tried in the 0.4.1 installer.
 - Sign-in screen crash recovery, currently covered by simulation.
 - Initial driver setup on a Mac with no prior installation, Touch Bar
   controls on additional models and interaction with other Touch Bar software.
@@ -620,7 +622,7 @@ You can find your model identifier under **System Model** in Windows System Info
 (`msinfo32`).
 
 After an error, close the enrollment window and run this in an administrator PowerShell
-from `C:\Program Files\T1WinBridge`. For v0.3.2, use the
+from `C:\Program Files\T1WinBridge`. For v0.3.2 and earlier, use the
 [separate diagnostics download](../README.md#troubleshooting) instead.
 
 ```powershell
@@ -634,9 +636,9 @@ The command does not switch modes, test a finger, change drivers or upload anyth
 
 Review the output and paste just the report into the bug report. It includes the Mac model
 and Windows build but leaves out device instance paths, account names and sign-in times.
-If you only have the older installer, include your model, Windows build and the exact
-error instead. Never share passwords, account names, personal paths, fingerprint data, your
-backup or any `T1WinBridge` folder in `C:\ProgramData`.
+If you cannot run it, include your model, Windows build and the exact error instead.
+Never share passwords, account names, personal paths, fingerprint data, your backup or
+any `T1WinBridge` or `T1Login` folder in `C:\ProgramData`.
 
 The T1 protocol comes from [T1Bridge](https://github.com/standardagents/t1bridge). This
 project would not exist without it. How to draw on the Touch Bar was learned from Linux's
