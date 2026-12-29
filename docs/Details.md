@@ -280,6 +280,11 @@ unverified. In testing, Windows rejected the password with error 1326. The
 account had no prior password sign-in on the device, and Windows Hello-only
 sign-in was enabled. The cause remains undetermined.
 
+**Work and school accounts** (Microsoft Entra ID) work only in part. In one test with
+0.4.1, a finger unlocked such an account and switched to it while it was signed in. After
+a restart and after a full shutdown it did not, and the cause is not known yet. Sign in
+with the password or PIN first.
+
 T1WinBridge stores an encrypted copy of the account password. A Microsoft account
 password may also grant access to email and files online.
 
@@ -373,7 +378,7 @@ installed, such as Apple's for an iPhone.
 
 ## Measured
 
-These measurements come from a single `MacBookPro13,3`. Unless marked 0.3.1,
+These measurements come from a single `MacBookPro13,3`. Unless marked 0.3.1 or 0.4.1,
 results are from an earlier single-account build. The sample size is too
 small to estimate long-term reliability.
 
@@ -399,6 +404,10 @@ small to estimate long-term reliability.
 | Loading them only if missing, on that same T1 in that state | 80 scans in a row, then two sign-ins and six wrong touches, without one load |
 | Additional fingerprint, 0.3.1 | Enrolled and verified on the first attempt |
 | Multi-account enrollment, 0.3.1 | Enrollment canceled correctly on sleep and succeeded on retry |
+| Replacing 0.3.1 after a full shutdown, 0.4.1 | Installed. A local and a work account each enrolled a finger |
+| Switching between those two accounts, 0.4.1 | Signed in by finger, 10 switches in a row |
+| Sign in to the local account after a restart and after a full shutdown, 0.4.1 | Signed in |
+| The same with the work account, 0.4.1 | Did not work, see [Microsoft accounts](#microsoft-accounts) |
 | Sign-in screen crashes or hangs | None observed |
 
 Time until "Touch the sensor":
@@ -466,8 +475,8 @@ Other things learned:
 
 The following scenarios need further hardware testing.
 
-- Sign-in across multiple Windows accounts, automatic account selection and
-  [Microsoft account authentication](#microsoft-accounts).
+- Sign-in to a work or school account after a restart or shutdown, automatic account
+  selection and [Microsoft account authentication](#microsoft-accounts).
 - More than three fingerprints, individual fingerprint removal and matching
   after a full shutdown.
 - The current uninstaller in normal and Safe Mode, including shutdown with
