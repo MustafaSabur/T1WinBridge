@@ -66,8 +66,13 @@ try {
     $setup = "$folder\setup.exe"
     $remove = "$app\Uninstall T1WinBridge.exe"
     Set-Program 'first'
-    $env:T1WINBRIDGE_SIM_LEGACY = '1'
-    try { Assert-Run $setup '' '1: ' 'an older installation is present' } finally { $env:T1WINBRIDGE_SIM_LEGACY = $null }
+    # Both stop before the first step, and each says what to do.
+    $legacy = [ordered]@{ installed = 'then shut down fully before installing'; unfinished = 'Run the old Setup once more' }
+    foreach ($state in $legacy.Keys) {
+        $env:T1WINBRIDGE_SIM_LEGACY = $state
+        try { Assert-Run $setup '' '1: ' "an older version is $state" } finally { $env:T1WINBRIDGE_SIM_LEGACY = $null }
+        Assert ([IO.File]::ReadAllText("$folder\log.txt").Contains($legacy[$state])) "the advice when an older version is $state"
+    }
     Assert-Run $setup 'check' '1: check' 'the wrong Mac'
     New-Item -ItemType File "$folder\experimental" | Out-Null
     Assert-Run $setup '' '1: check' 'silent setup on an untested T1 Mac'

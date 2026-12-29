@@ -31,7 +31,8 @@ to help verify compatibility. See the [testing guide](docs/Details.md#reports-fr
 - Administrator access to install T1WinBridge and manage fingerprints.
 - A Windows password for each account. A PIN alone is insufficient. Use a local
   account if possible. [Microsoft account sign-in](docs/Details.md#microsoft-accounts)
-  remains unverified.
+  remains unverified. In testing, a work account needed its password or PIN after
+  a restart or shutdown.
 
 ## Good to know
 
@@ -45,20 +46,21 @@ unencrypted disk. See [who can access your data](docs/Details.md#who-can-do-what
 
 ## Install
 
-The current release, v0.3.2, appears in Windows as **Fingerprint Sign-in for Boot Camp**.
-Keep its [recovery guide](https://github.com/MustafaSabur/T1WinBridge/blob/v0.3.2/docs/Recovery.md)
-on another device.
+Keep the [recovery guide](docs/Recovery.md) on another device.
 
-1. Download the installer from the [latest release](https://github.com/MustafaSabur/T1WinBridge/releases/latest).
-   For v0.3.2, choose `FingerprintSignIn-Setup-0.3.2.exe`.
+1. Download `T1WinBridge-Setup-<version>.exe` from the
+   [latest release](https://github.com/MustafaSabur/T1WinBridge/releases/latest).
    The installer is unsigned. Review the [Windows security settings](docs/Details.md#what-you-need)
    if Windows blocks it.
 2. Run Setup, enroll a fingerprint and test it on the lock screen. Rest your finger
    lightly on the sensor. Pressing the power button puts the Mac to sleep.
 
-**Switching from T1Login to a build from source?** Uninstall the old version
-first and shut down fully. This removes saved fingerprints and passwords from
-the app. Start Windows, install T1WinBridge and enroll again.
+**Upgrading from v0.3.2 or earlier?** That version appears in Windows as
+**Fingerprint Sign-in for Boot Camp**. [Uninstall](#uninstall) it first and choose
+**Shut down now** at the end. This removes everyone's saved fingerprints and passwords
+from the app. Start Windows, install T1WinBridge and enroll again. If you saved the old
+recovery guide, replace it with the [new one](docs/Recovery.md), because the folder and
+file names have changed.
 
 **Using macOS on the same Mac?** Enroll your fingerprint separately in Windows.
 If T1WinBridge reports an existing fingerprint during initial enrollment, try a
@@ -91,7 +93,7 @@ the T1's USB configuration and drivers without reinstalling T1WinBridge.
 Close the enrollment window, open PowerShell as administrator and follow the steps
 for your version.
 
-**v0.4.0** includes the command. Run:
+**v0.4.0 and later** include the command. Run:
 
 ```powershell
 & "C:\Program Files\T1WinBridge\t1winbridge.exe" diagnose
@@ -99,7 +101,7 @@ for your version.
 
 This also works for an installed build from source.
 
-**v0.3.2** needs a separate download. Extract
+**v0.3.2 and earlier** need a separate download. Extract
 [T1Login-Diagnostics.zip](https://github.com/MustafaSabur/T1WinBridge/releases/download/v0.3.2/T1Login-Diagnostics.zip)
 to a new folder, change to that folder in PowerShell and run:
 

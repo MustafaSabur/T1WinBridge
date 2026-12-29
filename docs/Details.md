@@ -1,8 +1,8 @@
 # T1WinBridge in detail
 
-This guide covers builds from the current source. For v0.3.2, see the
-[release documentation](https://github.com/MustafaSabur/T1WinBridge/blob/v0.3.2/docs/Details.md).
-Uninstall the old version and shut down fully before installing T1WinBridge.
+This guide covers v0.4.1 and later. For v0.3.2 and earlier, see the
+[v0.3.2 documentation](https://github.com/MustafaSabur/T1WinBridge/blob/v0.3.2/docs/Details.md).
+Uninstall that version and shut down fully before installing a newer one.
 You will need to enroll again.
 
 - [What works](#what-works)
@@ -26,7 +26,7 @@ Windows 11. See [measurements](#measured) for the test conditions and
 | Feature | Result |
 | --- | --- |
 | Unlock | 31 successful unlocks in 31 attempts with an enrolled fingerprint |
-| Sign-in | Verified after sign-out, restart, standard shutdown and full shutdown |
+| Sign-in | Verified after sign-out, restart, standard shutdown and full shutdown. A work account could not sign in by finger after a restart or full shutdown, see [Microsoft accounts](#microsoft-accounts) |
 | Sensor readiness | About 2 seconds after locking Windows and 10 seconds after service startup on a cold boot |
 | Unrecognized fingerprint | Access denied. Five consecutive failures require a password or PIN |
 | Enrollment | Three fingerprints enrolled across two accounts |
@@ -280,6 +280,11 @@ unverified. In testing, Windows rejected the password with error 1326. The
 account had no prior password sign-in on the device, and Windows Hello-only
 sign-in was enabled. The cause remains undetermined.
 
+**Work and school accounts** (Microsoft Entra ID) work only in part. In one test with
+0.4.1, a finger unlocked such an account and switched to it while it was signed in. After
+a restart and after a full shutdown it did not, and the cause is not known yet. Sign in
+with the password or PIN first.
+
 T1WinBridge stores an encrypted copy of the account password. A Microsoft account
 password may also grant access to email and files online.
 
@@ -373,7 +378,7 @@ installed, such as Apple's for an iPhone.
 
 ## Measured
 
-These measurements come from a single `MacBookPro13,3`. Unless marked 0.3.1,
+These measurements come from a single `MacBookPro13,3`. Unless marked 0.3.1 or 0.4.1,
 results are from an earlier single-account build. The sample size is too
 small to estimate long-term reliability.
 
@@ -399,6 +404,12 @@ small to estimate long-term reliability.
 | Loading them only if missing, on that same T1 in that state | 80 scans in a row, then two sign-ins and six wrong touches, without one load |
 | Additional fingerprint, 0.3.1 | Enrolled and verified on the first attempt |
 | Multi-account enrollment, 0.3.1 | Enrollment canceled correctly on sleep and succeeded on retry |
+| Replacing 0.3.1 after a full shutdown, 0.4.1 | Installed. A local and a work account each enrolled a finger |
+| Unregistered finger, 0.4.1 | Refused. Password and PIN still worked |
+| Unlock and Touch Bar after a short sleep, 0.4.1 | Worked, with the brightness, volume, media and function keys |
+| Switching between those two accounts, 0.4.1 | Signed in by finger, 10 switches in a row |
+| Sign in to the local account after a restart and after a full shutdown, 0.4.1 | Signed in |
+| The same with the work account, 0.4.1 | Did not work, see [Microsoft accounts](#microsoft-accounts) |
 | Sign-in screen crashes or hangs | None observed |
 
 Time until "Touch the sensor":
@@ -466,12 +477,14 @@ Other things learned:
 
 The following scenarios need further hardware testing.
 
-- Sign-in across multiple Windows accounts, automatic account selection and
-  [Microsoft account authentication](#microsoft-accounts).
+- Sign-in to a work or school account after a restart or shutdown, automatic account
+  selection and [Microsoft account authentication](#microsoft-accounts).
 - More than three fingerprints, individual fingerprint removal and matching
   after a full shutdown.
 - The current uninstaller in normal and Safe Mode, including shutdown with
   multiple active sessions.
+- Updating from 0.4.0, and Setup's stop when the old version is still installed. That
+  check found 0.3.1 when run on its own, but was not tried in the 0.4.1 installer.
 - Sign-in screen crash recovery, currently covered by simulation.
 - Initial driver setup on a Mac with no prior installation, Touch Bar
   controls on additional models and interaction with other Touch Bar software.
@@ -486,7 +499,8 @@ copies the files, makes the entry in Windows Settings > Apps, and removes both a
 everything else they run `t1winbridge setup`, so that part is tested like the rest.
 
 1. **Before the first page**, Setup stops if it finds the old Boot Camp fingerprint
-   app or its service. It then checks for a known T1 Mac and an enabled Windows
+   app, its service, or a change to the T1 that its uninstaller could not undo. Only the
+   old version can undo that. It then checks for a known T1 Mac and an enabled Windows
    recovery menu, the way into Safe Mode. On an untested T1 Mac it shows the model
    identifier and asks whether to continue. The default is **No**. Silent installation
    stops on these Macs. The same checks apply to updates.
@@ -608,7 +622,7 @@ You can find your model identifier under **System Model** in Windows System Info
 (`msinfo32`).
 
 After an error, close the enrollment window and run this in an administrator PowerShell
-from `C:\Program Files\T1WinBridge`. For v0.3.2, use the
+from `C:\Program Files\T1WinBridge`. For v0.3.2 and earlier, use the
 [separate diagnostics download](../README.md#troubleshooting) instead.
 
 ```powershell
@@ -622,9 +636,9 @@ The command does not switch modes, test a finger, change drivers or upload anyth
 
 Review the output and paste just the report into the bug report. It includes the Mac model
 and Windows build but leaves out device instance paths, account names and sign-in times.
-If you only have the older installer, include your model, Windows build and the exact
-error instead. Never share passwords, account names, personal paths, fingerprint data, your
-backup or any `T1WinBridge` folder in `C:\ProgramData`.
+If you cannot run it, include your model, Windows build and the exact error instead.
+Never share passwords, account names, personal paths, fingerprint data, your backup or
+any `T1WinBridge` or `T1Login` folder in `C:\ProgramData`.
 
 The T1 protocol comes from [T1Bridge](https://github.com/standardagents/t1bridge). This
 project would not exist without it. How to draw on the Touch Bar was learned from Linux's

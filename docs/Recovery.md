@@ -21,6 +21,9 @@ ask for it.
   sensor again.
 - **It asks for your password.** Sign in once with your password or PIN. After five wrong
   touches in a row, Touch ID stops for everybody until one of you did that.
+- **You use a work or school account.** In testing, Touch ID did not sign in to a work
+  account after a restart or shutdown. Use your password or PIN first. After that, Touch ID
+  can unlock it. You do not have to enroll again or reinstall.
 - **You have a new Windows password.** An administrator opens **T1WinBridge**,
   chooses **People**, opens your name and chooses **Change password**. You type the new one.
 - **Fingerprint recognition is unreliable.** In **People**, select your account
@@ -96,7 +99,9 @@ shutdown /s /t 0
 If the Mac does not shut down, another person can still be signed in.
 
 Does that not help either? Then a part of the change was left behind. Run Setup once more
-and remove the program again.
+and remove the program again. Was it **Fingerprint Sign-in for Boot Camp**? Then use
+[its own Setup](https://github.com/MustafaSabur/T1WinBridge/releases/tag/v0.3.2), because
+T1WinBridge cannot undo a change that the old version made.
 
 **In Safe Mode** the Touch Bar has no keys while this program is installed, not even esc.
 All other keys work.
