@@ -1,0 +1,33 @@
+name: Windows
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    # The scripts start Windows PowerShell. Below PowerShell 7 it would find the wrong modules.
+    shell: cmd
+
+jobs:
+  test:
+    name: Build, test and package
+    # Setup refuses anything older than Windows 11 (build 22000), so Server 2022 cannot run it.
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Get the pinned compilers
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\Get-Compiler.ps1
+      - name: Show failed tests as annotations
+        run: echo ::add-matcher::.github/failed-tests.json
+      - name: Check, build and test
+        run: call tools\Build.cmd test
+      - name: Build the installer
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\Package.ps1
