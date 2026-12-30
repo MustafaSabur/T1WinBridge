@@ -10,6 +10,18 @@ fn code(text: &str) -> Option<u32> {
     u32::from_str_radix(digits, 16).ok()
 }
 
+fn describe(status: u32) -> String {
+    let reason = match status {
+        0x4000_0004 => Some("could not find a healthy T1 and USB hub"),
+        0x4000_0005 => Some("T1 failed the idle checks before any USB change"),
+        _ => t1_windows::trial::idle_reason(status),
+    };
+    match reason {
+        Some(words) => format!("0x{status:08X} ({})", words.trim_end_matches('.')),
+        None => format!("0x{status:08X}"),
+    }
+}
+
 // owner::keep writes date, time, operation, code and an optional trace.
 fn last_change(record: &str) -> Option<String> {
     let mut fields = record.split_ascii_whitespace().skip(2);
@@ -19,12 +31,7 @@ fn last_change(record: &str) -> Option<String> {
         _ => return None,
     };
     let status = code(fields.next()?)?;
-    let detail = match status {
-        0x4000_0004 => " (could not find a healthy T1 and USB hub)",
-        0x4000_0005 => " (T1 failed the idle checks before any USB change)",
-        _ => "",
-    };
-    Some(format!("{operation} 0x{status:08X}{detail}"))
+    Some(format!("{operation} {}", describe(status)))
 }
 
 fn last_result(log: &str) -> Option<u32> {
@@ -62,9 +69,7 @@ pub fn report() -> String {
         };
         lines.push(format!("Sensor blocked until shutdown: {blocked}"));
         let result = match owner::ask(Command::Results) {
-            Ok(log) => {
-                last_result(&log).map_or_else(|| "none recorded".into(), |n| format!("0x{n:08X}"))
-            }
+            Ok(log) => last_result(&log).map_or_else(|| "none recorded".into(), describe),
             Err(_) => "unavailable".into(),
         };
         lines.push(format!("Last sensor result: {result}"));
@@ -88,6 +93,11 @@ mod tests {
             last_change("date time unlink 0x00000000.").unwrap(),
             "unlink 0x00000000"
         );
+        let link = last_change("date time link 0x40060005. private driver name").unwrap();
+        assert!(link.starts_with("link 0x40060005") && link.contains("MI_00"));
+        assert!(!link.contains("private"));
+        assert_eq!(describe(0x40ff_0005), "0x40FF0005");
+        assert_eq!(describe(0x5206_0005), "0x52060005");
         assert!(last_change("date time secret 0x40000005.").is_none());
         for malformed in [
             "0x4000005.",

@@ -29,5 +29,15 @@ jobs:
         run: echo ::add-matcher::.github/failed-tests.json
       - name: Check, build and test
         run: call tools\Build.cmd test
-      - name: Build the installer
+      - name: Build the installer and diagnostics ZIP
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools\Package.ps1
+      - name: Keep the tested Windows packages
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: T1WinBridge-Windows
+          path: |
+            build/T1WinBridge-Setup-*.exe
+            build/T1WinBridge-Diagnostics-*.zip
+          if-no-files-found: error
+          retention-days: 7

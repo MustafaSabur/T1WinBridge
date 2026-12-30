@@ -28,7 +28,7 @@ fn interfaces(lines: &mut Vec<String>, home: Option<Home>, children: &[Child]) {
         None => return list_children(lines, children),
     };
     let rule = if home == Some(Home::BootCamp) {
-        "only, problem 0"
+        "only, problem 0 or disabled camera (MI_00 problem 22)"
     } else {
         "required"
     };
@@ -183,7 +183,7 @@ mod tests {
     }
 
     #[test]
-    fn boot_camp_needs_exactly_the_healthy_camera_and_hid_drivers() {
+    fn boot_camp_allows_a_disabled_camera_but_still_checks_its_driver() {
         let mut children = [
             child(0, "usbvideo", 0),
             child(2, "HidUsb", 0),
@@ -193,6 +193,12 @@ mod tests {
         interfaces(&mut lines, Some(Home::BootCamp), &children);
         assert_eq!(lines[0], "Interface check: OK");
         assert!(lines.join("\n").contains("MI_02 hidusb, problem 0"));
+        children[0] = child(0, "UsbVideo", 22);
+        lines.clear();
+        interfaces(&mut lines, Some(Home::BootCamp), &children);
+        assert_eq!(lines[0], "Interface check: OK");
+        assert!(lines[1].contains("disabled camera"));
+        assert!(lines[2].contains("MI_00 usbvideo, problem 22"));
         children[0] = child(0, "private driver", 28);
         lines.clear();
         interfaces(&mut lines, Some(Home::BootCamp), &children);

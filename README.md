@@ -87,23 +87,24 @@ fingerprints.
 
 ## Troubleshooting
 
-If enrollment fails with `0x40000005` or Touch ID stops working, you can check
-the T1's USB configuration and drivers without reinstalling T1WinBridge.
+If enrollment fails or Touch ID stops working, note the exact error code
+(for example, `0x40000005`). Close the enrollment window and run diagnostics
+before restarting. You can check the T1's USB configuration and drivers without
+reinstalling T1WinBridge.
 
-Close the enrollment window, open PowerShell as administrator and follow the steps
-for your version.
-
-**v0.4.0 and later** include the command. Run:
+**v0.4.0 and later** include the command. Open PowerShell as administrator and run
 
 ```powershell
 & "C:\Program Files\T1WinBridge\t1winbridge.exe" diagnose
 ```
 
-This also works for an installed build from source.
+If you prefer to skip PowerShell, extract `T1WinBridge-Diagnostics-<version>.zip`
+from the [latest release](https://github.com/MustafaSabur/T1WinBridge/releases/latest).
+Right-click `Check-T1.cmd` and choose **Run as administrator**.
 
 **v0.3.2 and earlier** need a separate download. Extract
 [T1Login-Diagnostics.zip](https://github.com/MustafaSabur/T1WinBridge/releases/download/v0.3.2/T1Login-Diagnostics.zip)
-to a new folder, change to that folder in PowerShell and run:
+to a new folder, open PowerShell as administrator in that folder and run
 
 ```powershell
 .\t1login.exe diagnose

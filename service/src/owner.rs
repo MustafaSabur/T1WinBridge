@@ -236,7 +236,10 @@ fn trouble(status: u32) -> (&'static str, &'static str) {
             verdict::judge(status).words,
             match status {
                 0x4000_0002 => "Try again in a minute.",
-                0x4000_0004 | 0x4000_0005 => RESTART,
+                0x4000_0004 => RESTART,
+                _ if status == 0x4000_0005 || trial::idle_reason(status).is_some() => {
+                    "Before restarting, run .\\t1winbridge.exe diagnose in the install folder."
+                }
                 _ => "",
             },
         ),
@@ -353,7 +356,8 @@ mod tests {
             (0x52f0_8400, "back to normal", "Restart the Mac"),
             (0x52d0_a47f, "normal mode", "Restart the Mac"),
             (0x4000_0002, "Another program", "in a minute"),
-            (0x4000_0005, "not ready", "Restart the Mac"),
+            (0x4000_0005, "not ready", "diagnose"),
+            (0x4006_0005, "MI_00", "diagnose"),
             (0x4000_000b, "wants a restart", ""),
         ] {
             let words = trouble(status);

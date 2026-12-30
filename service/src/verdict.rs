@@ -61,7 +61,7 @@ pub fn judge(raw: u32) -> Verdict {
             Ending::NotStarted,
             match raw & 0xffff {
                 2 => "Another program is using the T1.",
-                4 | 5 => "The T1 was not ready.",
+                4 | 5 => trial::idle_reason(raw).unwrap_or("The T1 was not ready."),
                 6 | 7 => "Another USB setting is active for the T1. It was left alone.",
                 8 => "A required Windows driver is missing.",
                 9 => "The sensor's calibration data could not be read.",
@@ -172,6 +172,23 @@ pub(crate) mod tests {
     fn refusals_and_lost_devices_are_told_apart() {
         for n in 1..=13 {
             assert_eq!(judge(0x4000_0000 | n).ending, Ending::NotStarted);
+        }
+        for (status, reason) in [
+            (0x4001_0005, "USB path"),
+            (0x4002_0005, "USB layout"),
+            (0x4003_0005, "USB mode"),
+            (0x4004_0005, "list"),
+            (0x4005_0005, "Boot Camp"),
+            (0x4006_0005, "MI_00"),
+            (0x4007_0005, "MI_02"),
+            (0x4008_0005, "MI_03"),
+            (0x4009_0005, "Touch ID"),
+            (0x400a_0005, "read"),
+            (0x400b_0005, "differs"),
+        ] {
+            let verdict = judge(status);
+            assert_eq!(verdict.ending, Ending::NotStarted);
+            assert!(verdict.words.contains(reason), "{status:08X}");
         }
         let cancelled = (Step::Cancelled as u32) << 8;
         assert_eq!(judge(0x4200_0000 | cancelled).ending, Ending::Cancelled);

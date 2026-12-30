@@ -1,6 +1,6 @@
 # T1WinBridge in detail
 
-This guide covers v0.4.1 and later. For v0.3.2 and earlier, see the
+This guide covers v0.4.2. For v0.3.2 and earlier, see the
 [v0.3.2 documentation](https://github.com/MustafaSabur/T1WinBridge/blob/v0.3.2/docs/Details.md).
 Uninstall that version and shut down fully before installing a newer one.
 You will need to enroll again.
@@ -488,6 +488,8 @@ The following scenarios need further hardware testing.
 - Sign-in screen crash recovery, currently covered by simulation.
 - Initial driver setup on a Mac with no prior installation, Touch Bar
   controls on additional models and interaction with other Touch Bar software.
+- Enrollment and unlock on the 13-inch 2016 Mac after the v0.4.2 camera check
+  change. See [issue #2](https://github.com/MustafaSabur/T1WinBridge/issues/2).
 - Long-term use, repeated lock cycles, extended sleep and hibernation.
 - The observed limit of approximately 64 key loads per boot. Each `keys`
   log entry represents one load. Expect two at startup and few thereafter.
@@ -596,7 +598,9 @@ the programs and tests them against a simulated T1 and a simulated Windows. Neit
 installs anything or needs administrator rights.
 
 After that, `powershell -ExecutionPolicy Bypass -File tools\Package.ps1` creates
-`T1WinBridge-Setup-<version>.exe` in `build`.
+`T1WinBridge-Setup-<version>.exe` and `T1WinBridge-Diagnostics-<version>.zip` in
+`build`. The Windows workflow keeps these files for seven days after a successful
+branch push.
 
 To look at the app without a T1 and without changing anything, run
 `build\target\release\examples\demo.exe`, followed by `new`, `touch`, `password`,
@@ -630,9 +634,18 @@ from `C:\Program Files\T1WinBridge`. For v0.3.2 and earlier, use the
 ```
 
 The report compares the current USB configuration, interfaces and driver settings with
-what T1WinBridge expects when idle. For example, `0x40000005` means an idle check failed
-before switching USB modes. The current checks may pass if the problem has cleared.
-The command does not switch modes, test a finger, change drivers or upload anything.
+what T1WinBridge expects when idle. The command does not switch modes, test a finger,
+change drivers or upload anything.
+
+Check **Last driver change attempt** even if the current checks pass. In releases
+through v0.4.1, `0x40000005` means an idle check failed before the USB switch.
+Starting in v0.4.2, the code identifies which check failed. For example, `0x40060005`
+points to the camera (`MI_00`), `0x40070005` to the Touch Bar (`MI_02`) and
+`0x40080005` to the light sensor (`MI_03`). Include the full code in your report.
+
+You can leave the camera disabled in Device Manager (`MI_00 usbvideo, problem 22`).
+T1WinBridge does not enable the camera or change its driver.
+Both Boot Camp HID interfaces still need `hidusb` with problem 0.
 
 Review the output and paste just the report into the bug report. It includes the Mac model
 and Windows build but leaves out device instance paths, account names and sign-in times.

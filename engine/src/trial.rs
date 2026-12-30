@@ -13,7 +13,7 @@ use crate::{
     home::{self, Home},
     hub::Map,
     pause::{self, Control, Dps},
-    pnp::{Bridge, Child, Result, boot_children_ok},
+    pnp::{self, Bridge, Child, Result},
     recovery::{self, Keeper, Pending, note},
     registry,
     sensor::{self, Stage},
@@ -108,24 +108,107 @@ pub(crate) fn current(original: &Bridge) -> Result<Bridge> {
     }
     Ok(now)
 }
-fn healthy(home: Home, original: &Bridge) -> bool {
-    current(original).is_ok_and(|t1| at_home(home, &t1))
+/// Preserve the failed check even if Windows has settled by the time someone
+/// runs diagnose. Only fixed codes leave this process, never device properties.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum IdleFault {
+    Path = 1,
+    Layout = 2,
+    Mode = 3,
+    ReadInterfaces = 4,
+    BootInterfaces = 5,
+    Camera = 6,
+    Touch = 7,
+    Light = 8,
+    Sensor = 9,
+    ReadSetting = 10,
+    Setting = 11,
+}
+
+impl IdleFault {
+    fn status(self) -> u32 {
+        // Keep the 0x40 abort class, the idle check (5) and a zero sensor step.
+        ABORT | (self as u32) << 16 | 5
+    }
+}
+
+/// Used by both the enrollment window and the saved driver change report.
+pub fn idle_reason(status: u32) -> Option<&'static str> {
+    use IdleFault::*;
+    [
+        (Path, "The T1's USB path changed or became unavailable."),
+        (Layout, "The T1's USB layout could not be verified."),
+        (Mode, "The T1 is in an unexpected USB mode."),
+        (
+            ReadInterfaces,
+            "Windows could not list the T1's interfaces.",
+        ),
+        (
+            BootInterfaces,
+            "The T1 has unexpected Boot Camp interfaces.",
+        ),
+        (
+            Camera,
+            "The T1 camera interface (MI_00) is missing or has a driver problem.",
+        ),
+        (
+            Touch,
+            "The Touch Bar interface (MI_02) is missing or has a driver problem.",
+        ),
+        (
+            Light,
+            "The light sensor interface (MI_03) is missing or has a driver problem.",
+        ),
+        (Sensor, "A T1 interface needed for Touch ID is missing."),
+        (ReadSetting, "Windows could not read the T1's USB setting."),
+        (
+            Setting,
+            "The T1's USB setting differs from the expected mode.",
+        ),
+    ]
+    .into_iter()
+    .find_map(|(fault, words)| (status == fault.status()).then_some(words))
+}
+
+fn check_current(home: Home, original: &Bridge) -> std::result::Result<(), IdleFault> {
+    let t1 = current(original).map_err(|_| IdleFault::Path)?;
+    check_idle(home, &t1)
 }
 /// Is the T1 as it belongs while nobody uses the sensor?
 pub(crate) fn at_home(home: Home, t1: &Bridge) -> bool {
-    Map::read(t1).is_ok_and(|map| map.active == home.mode())
-        && t1
-            .children()
-            .is_ok_and(|children| children_ok(home, &children))
-        && Key::hardware(t1.node, false)
-            .and_then(|key| key.selection())
-            .is_ok_and(|now| home.fits(now))
+    check_idle(home, t1).is_ok()
+}
+fn check_idle(home: Home, t1: &Bridge) -> std::result::Result<(), IdleFault> {
+    let map = Map::read(t1).map_err(|_| IdleFault::Layout)?;
+    if map.active != home.mode() {
+        return Err(IdleFault::Mode);
+    }
+    let children = t1.children().map_err(|_| IdleFault::ReadInterfaces)?;
+    check_interfaces(home, &children)?;
+    let selection = Key::hardware(t1.node, false)
+        .and_then(|key| key.selection())
+        .map_err(|_| IdleFault::ReadSetting)?;
+    if !home.fits(selection) {
+        return Err(IdleFault::Setting);
+    }
+    Ok(())
+}
+fn check_interfaces(home: Home, children: &[Child]) -> std::result::Result<(), IdleFault> {
+    use pnp::BootProblem::MissingOrWrong;
+    match home {
+        Home::BootCamp => match pnp::boot_problem(children) {
+            None => Ok(()),
+            Some(MissingOrWrong(0)) => Err(IdleFault::Camera),
+            Some(MissingOrWrong(2)) => Err(IdleFault::Touch),
+            Some(MissingOrWrong(3)) => Err(IdleFault::Light),
+            Some(_) => Err(IdleFault::BootInterfaces),
+        },
+        Home::Full if !sensor_there(children) => Err(IdleFault::Sensor),
+        Home::Full => Ok(()),
+    }
 }
 pub(crate) fn children_ok(home: Home, children: &[Child]) -> bool {
-    match home {
-        Home::BootCamp => boot_children_ok(children),
-        Home::Full => sensor_there(children),
-    }
+    check_interfaces(home, children).is_ok()
 }
 /// Whether their drivers are right is asked later, see `binding::linked`. The Touch Bar's are
 /// put right on their own, see `bar::mend`.
@@ -331,7 +414,7 @@ impl Trial {
 }
 impl Target for Trial {
     fn select(&mut self) -> bool {
-        if !healthy(self.home, &self.original) {
+        if check_current(self.home, &self.original).is_err() {
             return false;
         }
         if self.home == Home::Full {
@@ -398,7 +481,7 @@ impl Target for Trial {
         let deadline = Instant::now() + Duration::from_secs(5);
         let mut once = false;
         while Instant::now() < deadline {
-            let ok = healthy(self.home, &self.original);
+            let ok = check_current(self.home, &self.original).is_ok();
             if once && ok {
                 self.bar_back();
                 self.mark("confirm");
@@ -656,8 +739,8 @@ fn execute(
     let Some(home) = home::read() else {
         return ABORT | 13;
     };
-    if !healthy(home, &original) {
-        return ABORT | 5;
+    if let Err(fault) = check_current(home, &original) {
+        return fault.status();
     }
     if crate::pnp::restart_pending(original.node) != Ok(false) {
         return ABORT | 11;
@@ -755,6 +838,62 @@ pub fn restored(status: u32) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn only_a_disabled_uvc_camera_is_exempt_from_the_boot_camp_problem_check() {
+        let child = |number, service: &str, error| Child {
+            number,
+            id: "private instance".into(),
+            service: service.into(),
+            error,
+        };
+        let mut boot = vec![
+            child(0, "usbvideo", 22),
+            child(2, "HidUsb", 0),
+            child(3, "hidusb", 0),
+        ];
+        let check = |children: &[Child]| check_interfaces(Home::BootCamp, children);
+        assert_eq!(check(&boot), Ok(()));
+        assert_eq!(check(&boot[1..]), Err(IdleFault::Camera));
+        assert_eq!(check(&boot[..2]), Err(IdleFault::Light));
+        for (index, service, problem, fault) in [
+            (0, "usbvideo", 10, IdleFault::Camera),
+            (0, "usbvideo", 28, IdleFault::Camera),
+            (0, "WinUSB", 22, IdleFault::Camera),
+            (0, "unbound", 22, IdleFault::Camera),
+            (2, "hidusb", 22, IdleFault::Touch),
+            (2, "AppleDFR", 0, IdleFault::Touch),
+            (3, "hidusb", 22, IdleFault::Light),
+        ] {
+            let at = boot.iter().position(|c| c.number == index).unwrap();
+            let old = std::mem::replace(&mut boot[at], child(index, service, problem));
+            assert_eq!(check(&boot), Err(fault));
+            boot[at] = old;
+        }
+        boot.push(child(4, "usbvideo", 0));
+        assert_eq!(check(&boot), Err(IdleFault::BootInterfaces));
+        assert_eq!(check_interfaces(Home::Full, &boot), Err(IdleFault::Sensor));
+    }
+
+    #[test]
+    fn idle_codes_are_distinct_from_sensor_steps_and_completed_switches() {
+        assert_eq!(IdleFault::Camera.status(), 0x4006_0005);
+        for reason in 1..=11 {
+            let status = ABORT | (reason << 16) | 5;
+            assert!(idle_reason(status).is_some());
+            assert_eq!(hardware(status), Hardware::Untouched);
+            assert!(!saved(status) && !restored(status) && !served(status));
+        }
+        for other in [
+            ABORT | 5,
+            0x40ff_0005,
+            0x4006_0105,
+            0x4206_0005,
+            0x5206_0005,
+        ] {
+            assert_eq!(idle_reason(other), None);
+        }
+    }
+
     #[test]
     fn reports_driver_binding_separately_from_status() {
         let fake = Child {

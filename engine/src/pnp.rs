@@ -360,13 +360,30 @@ impl Bridge {
     }
 }
 pub(crate) const BOOT_DRIVERS: [(u8, &str); 3] = [(0, "usbvideo"), (2, "hidusb"), (3, "hidusb")];
+
+pub(crate) enum BootProblem {
+    MissingOrWrong(u8),
+    Extra,
+}
+
+/// The camera has the same function in both modes and we never bind it.
+/// It can be disabled by the user (Code 22), but it must still be present
+/// with its UVC driver.
+pub(crate) fn boot_problem(children: &[Child]) -> Option<BootProblem> {
+    for (number, service) in BOOT_DRIVERS {
+        if !children.iter().any(|c| {
+            c.number == number
+                && c.service.eq_ignore_ascii_case(service)
+                && (c.error == 0 || (number == 0 && c.error == CM_PROB_DISABLED))
+        }) {
+            return Some(BootProblem::MissingOrWrong(number));
+        }
+    }
+    (children.len() != BOOT_DRIVERS.len()).then_some(BootProblem::Extra)
+}
+
 pub fn boot_children_ok(children: &[Child]) -> bool {
-    children.len() == BOOT_DRIVERS.len()
-        && BOOT_DRIVERS.iter().all(|(n, s)| {
-            children
-                .iter()
-                .any(|c| c.number == *n && c.service.eq_ignore_ascii_case(s) && c.error == 0)
-        })
+    boot_problem(children).is_none()
 }
 #[cfg(test)]
 mod tests {

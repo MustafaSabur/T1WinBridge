@@ -1,8 +1,8 @@
 <#
-Put the built programs into one Setup file for people who do not want to compile
-anything. Run Build.cmd test first.
+Package the installer and the standalone diagnostics download.
+Run Build.cmd test first.
 
-  .\Package.ps1        makes build\T1WinBridge-Setup-<version>.exe
+  .\Package.ps1        writes both files to build
 #>
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
@@ -21,5 +21,15 @@ foreach ($program in 't1winbridge.exe', 'T1WinBridgeService.exe', 'T1WinBridgeAp
 }
 New-Installer -Output (Join-Path $project 'build')
 $setup = Join-Path $project "build\T1WinBridge-Setup-$version.exe"
-Write-Host $setup
-Write-Host "SHA-256: $((Get-FileHash -LiteralPath $setup).Hash.ToLower())"
+$diagnostics = Join-Path $project "build\T1WinBridge-Diagnostics-$version.zip"
+$files = @(
+    "$project\tools\Check-T1.cmd"
+    "$project\build\target\release\t1winbridge.exe"
+    "$project\LICENSE"
+    "$project\build\licenses"
+)
+Compress-Archive -LiteralPath $files -DestinationPath $diagnostics -Force
+foreach ($package in $setup, $diagnostics) {
+    Write-Host $package
+    Write-Host "SHA-256: $((Get-FileHash -LiteralPath $package).Hash.ToLower())"
+}
